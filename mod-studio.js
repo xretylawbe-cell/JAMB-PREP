@@ -26,6 +26,17 @@ mount: function (db, user) {
     if (!res.ok) throw new Error((j && (j.error || j.message)) || "The AI request failed (" + res.status + ").");
     return j;
   }
+  function pickLesson(r) {
+    var l = r && (r.lesson || (r.data && r.data.lesson) || (Array.isArray(r.pages) ? r : null));
+    if (!l || !Array.isArray(l.pages)) throw new Error("The AI function answered in an unexpected format (it sent: " + (r && typeof r === "object" ? Object.keys(r).join(", ") || "nothing" : String(r)) + "). Re-deploy the latest ai-content function from the project files, then try again.");
+    var pages = l.pages.map(function (p) {
+      if (!p || typeof p !== "object") return null;
+      if (p.kind === "quiz") { var o = Array.isArray(p.options) ? p.options.map(String).filter(Boolean) : []; var ci = parseInt(p.correct_index); if (o.length < 2 || !(ci >= 0 && ci < o.length)) return null; return { kind: "quiz", body: String(p.body || ""), options: o, correct_index: ci, explanation: p.explanation || "" }; }
+      if (!p.body) return null; return { kind: "text", title: p.title || "", body: String(p.body) };
+    }).filter(Boolean);
+    if (pages.length < 2) throw new Error("The AI lesson came back empty. Try again.");
+    return { title: String(l.title || ""), summary: String(l.summary || ""), pages: pages };
+  }
   var subOpts = function (sel) { return subjects.map(function (s) { return '<option value="' + s.id + '" ' + (s.id === sel ? "selected" : "") + ">" + esc(s.name) + "</option>"; }).join(""); };
   var topOpts = function (sid, sel, any) { return (any ? '<option value="">' + any + "</option>" : "") + topics.filter(function (t) { return t.subject_id === sid; }).map(function (t) { return '<option value="' + t.id + '" ' + (t.id === sel ? "selected" : "") + ">" + esc(t.name) + "</option>"; }).join(""); };
   var pickOpts = function (tid) { var l = LES.filter(function (x) { return x.topic_id === tid; }), by = {}; l.forEach(function (x) { if (x.parent_id) (by[x.parent_id] = by[x.parent_id] || []).push(x); });
@@ -115,8 +126,8 @@ mount: function (db, user) {
     var sid = +$("st_sub").value, tv = $("st_top").value, sub = $("st_s").value.trim();
     if (!tv) return msg("Choose a topic first.", "err"); if (!sub) return msg("Type the subtopic to write.", "err");
     var t = topics.filter(function (x) { return x.id === +tv; })[0]; $("st_dl").disabled = true; msg("Writing the lesson...");
-    try { var r = await ai({ mode: "lesson", subject: subName(sid), topic: t.name, subtopic: sub }); lesson = r.lesson; lesson.topic_id = t.id; var pk = LES.filter(function (x) { return x.id === +$("st_pick").value; })[0]; lesson.existing_id = pk && pk.title.toLowerCase() === sub.toLowerCase() ? pk.id : null; if (lesson.existing_id) lesson.title = pk.title; msg("Lesson drafted. Read it, fix anything, then save.", "ok"); }
-    catch (e) { msg(e.message, "err"); }
+    try { var r = await ai({ mode: "lesson", subject: subName(sid), topic: t.name, subtopic: sub }); lesson = pickLesson(r); lesson.topic_id = t.id; var pk = LES.filter(function (x) { return x.id === +$("st_pick").value; })[0]; lesson.existing_id = pk && pk.title.toLowerCase() === sub.toLowerCase() ? pk.id : null; if (lesson.existing_id) lesson.title = pk.title; msg("Lesson drafted. Read it, fix anything, then save.", "ok"); }
+    catch (e) { lesson = null; msg(e.message, "err"); }
     $("st_dl").disabled = false; drawLesson();
   }
   function drawLesson() {
