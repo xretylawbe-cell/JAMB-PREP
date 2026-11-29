@@ -321,8 +321,8 @@ $("rrev").onclick=async e=>{const rp=e.target.closest("[data-rp]");if(rp){const 
 $("rimprove").onclick=()=>go("me");
 $("rhome").onclick=home;
 /* ---- SETTINGS: fill these in ---- */
-const PAYSTACK_PK="pk_test_REPLACE_ME";            // your Paystack PUBLIC key (starts pk_)
-const APP_LINK="";                                  // e.g. "https://t.me/YourBot/app?startapp=" (leave "" to share the web link)
+const PAYSTACK_PK="pk_live_03dfbc17400911457d7ef1aedd5a18982925b91d";            // your Paystack PUBLIC key (starts pk_)
+const APP_LINK="https://t.me/JA_MB_bot";                                  // e.g. "https://t.me/YourBot/app?startapp=" (leave "" to share the web link)
 function getRef(){try{return tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get("ref")||""}catch(e){return ""}}
 /* my courses and payments */
 let pc=[];const PAYSEEN=new Set(),NAIRA=n=>"₦"+Number(n||0).toLocaleString();
