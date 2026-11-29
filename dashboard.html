@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f1f4b"><title>Academy dashboard</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2a0f6b"><title>Qorevia Staff Dashboard</title>
 <script>(function(){function log(m){try{var a=JSON.parse(localStorage.getItem("app_errors")||"[]");a.push({t:new Date().toISOString(),p:location.pathname.split("/").pop()||"index",m:String(m).slice(0,300)});localStorage.setItem("app_errors",JSON.stringify(a.slice(-20)))}catch(e){}try{window.dispatchEvent(new Event("app-error"))}catch(e){}}window.addEventListener("error",function(e){if(/(sb|supabase)\.js/.test(e.filename||""))return;if(e.message)log(e.message+" ("+String(e.filename||"").split("/").pop()+":"+e.lineno+")")});window.addEventListener("unhandledrejection",function(e){log(e.reason&&e.reason.message||e.reason)})})();</script>
 <script src="sb.js"></script>
 <script src="mod-content.js"></script>
@@ -8,24 +8,24 @@
 <script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>')</script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>')</script>
 <script>window.supabase||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2.45.4/umd/supabase.min.js"><\/script>')</script>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="icon-192.png"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0f1f4b;--hi:#ffd23f;--line:#dfe3f0;--mut:#5d6989;--ok:#0f9d6b;--bad:#e5484d}
-*{box-sizing:border-box}body{margin:0;background:#f5f6fb;color:#16213f;font:15px/1.5 Figtree,system-ui,sans-serif}
+:root{--ink:#2a0f6b;--hi:#f6b400;--line:#e2daf5;--mut:#655a86;--ok:#0f9d6b;--bad:#e5484d}
+*{box-sizing:border-box}body{margin:0;background:#f6f3fd;color:#16213f;font:15px/1.5 Figtree,system-ui,sans-serif}
 h2,h3,.br{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0}
 input,select,textarea,button{font:inherit}input,select,textarea{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;background:#fff}textarea{min-height:80px}
 button{cursor:pointer;border:0}:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
-.btn{background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;font-weight:700}.btn.hi{background:var(--hi);color:var(--ink)}.btn.sec{background:#e8ecf8;color:var(--ink)}.btn:disabled{opacity:.5}
+.btn{background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;font-weight:700}.btn.hi{background:var(--hi);color:var(--ink)}.btn.sec{background:#ebe5fa;color:var(--ink)}.btn:disabled{opacity:.5}
 .hid{display:none!important}.muted{color:var(--mut);font-size:13px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
 .field{margin:10px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
-.note{padding:10px 12px;border-radius:10px;background:#eef2ff;margin:10px 0;font-size:14px}.err{background:#fde8e8;color:#8f1d22}.ok{background:#dff5ec;color:#08704c}
-.tag{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;background:#e8ecf8;color:var(--ink)}.tag.g{background:#dff5ec;color:#08704c}.tag.r{background:#fde8e8;color:#a3262b}
-#app{min-height:100vh}.top{background:var(--ink);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.note{padding:10px 12px;border-radius:10px;background:#f1ecfd;margin:10px 0;font-size:14px}.err{background:#fde8e8;color:#8f1d22}.ok{background:#dff5ec;color:#08704c}
+.tag{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;background:#ebe5fa;color:var(--ink)}.tag.g{background:#dff5ec;color:#08704c}.tag.r{background:#fde8e8;color:#a3262b}
+#app{min-height:100vh}.top{background:linear-gradient(90deg,#2a0f6b,#4b1fb0);border-bottom:3px solid var(--hi);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
 .top .br{font-size:18px}.top button{background:#ffffff1f;color:#fff;border-radius:20px;padding:6px 12px;font-size:13px}
 #nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;overflow-x:auto;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
-#nav button{flex:0 0 auto;min-width:68px;background:none;color:var(--mut);font-size:11px;display:grid;justify-items:center;gap:1px;padding:4px 8px;border-radius:12px}#nav button i{font-style:normal;font-size:20px}#nav .on{color:var(--ink);font-weight:800;background:#eef2ff}
+#nav button{flex:0 0 auto;min-width:68px;background:none;color:var(--mut);font-size:11px;display:grid;justify-items:center;gap:1px;padding:4px 8px;border-radius:12px}#nav button i{font-style:normal;font-size:20px}#nav .on{color:var(--ink);font-weight:800;background:#f1ecfd}
 #view{padding:16px 14px 100px;max-width:960px;margin:auto}#view.full{padding:0 0 70px;max-width:none}
-iframe{width:100%;height:calc(100vh - 118px);border:0;display:block;background:#f5f6fb}
+iframe{width:100%;height:calc(100vh - 118px);border:0;display:block;background:#f6f3fd}
 @media(min-width:900px){#nav{top:52px;bottom:0;right:auto;width:210px;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:12px 8px}#nav button{grid-auto-flow:column;justify-content:start;gap:10px;font-size:15px;padding:10px 12px;min-width:0}
  #view,#view.full{margin-left:210px;max-width:none}#view:not(.full){padding:20px 28px}iframe{height:calc(100vh - 56px)}}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}.stat b{display:block;font:800 28px 'Bricolage Grotesque'}
@@ -34,10 +34,10 @@ iframe{width:100%;height:calc(100vh - 118px);border:0;display:block;background:#
 .chk{display:flex;gap:9px;align-items:center;padding:8px 11px;border:1.5px solid var(--line);border-radius:10px;margin:6px 0;background:#fff}.chk input{width:18px;height:18px;flex:none}
 .cat{margin:18px 0 8px;font:800 15px 'Bricolage Grotesque';color:var(--mut)}
 </style></head><body>
-<section id="login" style="max-width:420px;margin:60px auto;padding:0 16px"><div class="card"><h2>Academy dashboard</h2><p class="muted">Sign in once. Everything you are allowed to manage opens from here.</p><p class="muted" style="font-size:11px">Version 18</p>
+<section id="login" style="max-width:420px;margin:60px auto;padding:0 16px"><div class="card"><img src="icon-192.png" alt="Qorevia" style="width:84px;border-radius:18px;display:block;margin:0 auto 8px"><h2>Qorevia Staff Dashboard</h2><p class="muted">Sign in once. Everything you are allowed to manage opens from here.</p><p class="muted" style="font-size:11px">Version 18</p>
 <div class="field"><label>Email</label><input id="em" type="email" autocomplete="email"></div><div class="field"><label>Password</label><input id="pw" type="password" autocomplete="current-password"></div>
 <button class="btn w" id="go" style="width:100%">Sign in</button><div id="lm"></div></div></section>
-<div id="app" class="hid"><div class="top"><span class="br" id="ttl">Dashboard</span><span><span id="who" class="muted" style="color:#c9d3f5;margin-right:8px"></span><button id="out">Sign out</button></span></div>
+<div id="app" class="hid"><div class="top"><span class="br" id="ttl">Dashboard</span><span><span id="who" class="muted" style="color:#d9ccf7;margin-right:8px"></span><button id="out">Sign out</button></span></div>
 <nav id="nav"></nav><main id="view"></main></div>
 <script>
 (()=>{
@@ -101,7 +101,7 @@ async function team(){const {data,error}=await db.rpc("list_staff");if(error)ret
 $("view").addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(!b)return;$("te").value=b.dataset.edit;$("tr").value=b.dataset.role==="student"?"teacher":b.dataset.role;$("tr").onchange();
  const ps=b.dataset.perms.split(",");document.querySelectorAll("#tp input").forEach(i=>i.checked=ps.includes(i.value));if(b.dataset.role==="teacher")teachCard(b.dataset.id,b.dataset.name);else $("tc").innerHTML="";scrollTo(0,0)});
 /* teacher: my teaching */
-async function teaching(){const {data:s,error}=await db.rpc("my_teacher_summary");if(error)return $("view").innerHTML=`<div class="note err">${esc(error.message)}</div>`;const n=x=>"₦"+Number(x||0).toLocaleString();
+async function teaching(){const {data:s,error}=await db.rpc("my_teacher_summary");if(error||!s)return $("view").innerHTML=`<div class="note err">${esc(error?error.message:"Nothing to show yet. Ask an admin to assign your subjects on the Team page.")}</div>`;const n=x=>"₦"+Number(x||0).toLocaleString();
  $("view").innerHTML=`<h2>My teaching</h2>
  <div class="card"><h3>${esc(prof.full_name||"Teacher")}</h3><span class="muted">${esc(prof.email||"")}${prof.phone?", "+esc(prof.phone):""}</span><p>${esc(prof.bio||"Add a short bio on the Me page.")}</p><div>${s.subjects.map(x=>`<span class="tag g">${esc(x.name)}</span>`).join(" ")||'<span class="muted">No subjects assigned yet. An admin sets these on the Team page.</span>'}</div>${s.courses.length?`<p class="muted" style="margin-top:10px">Courses you teach in: ${s.courses.map(esc).join(", ")}</p>`:""}</div>
  <div class="stats"><div class="stat"><b>${s.held_month}</b><span class="muted">Classes this month</span></div><div class="stat"><b>${s.held_total}</b><span class="muted">Classes held in total</span></div><div class="stat"><b>${s.students_active}</b><span class="muted">Active students (of ${s.students_total})</span></div></div>

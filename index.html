@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f1f4b"><title>JAMB Prep Academy</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2a0f6b"><title>Qorevia JAMB Prep</title><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>(function(){function log(m){try{var a=JSON.parse(localStorage.getItem("app_errors")||"[]");a.push({t:new Date().toISOString(),p:location.pathname.split("/").pop()||"index",m:String(m).slice(0,300)});localStorage.setItem("app_errors",JSON.stringify(a.slice(-20)))}catch(e){}try{window.dispatchEvent(new Event("app-error"))}catch(e){}}window.addEventListener("error",function(e){if(/(sb|supabase)\.js/.test(e.filename||""))return;if(e.message)log(e.message+" ("+String(e.filename||"").split("/").pop()+":"+e.lineno+")")});window.addEventListener("unhandledrejection",function(e){log(e.reason&&e.reason.message||e.reason)})})();</script>
 <script src="sb.js"></script>
@@ -8,12 +8,12 @@
 <script>window.supabase||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2.45.4/umd/supabase.min.js"><\/script>')</script>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0f1f4b;--paper:#f5f6fb;--hi:#ffd23f;--ok:#0f9d6b;--bad:#e5484d;--mut:#5d6989;--line:#dfe3f0}
+:root{--ink:#2a0f6b;--paper:#f6f3fd;--hi:#f6b400;--ok:#0f9d6b;--bad:#e5484d;--mut:#655a86;--line:#e2daf5}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:#16213f;font:15px/1.5 Figtree,system-ui,sans-serif}
 h1,h2,h3,.big,.tm{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0;letter-spacing:-.01em}
 button,input,select{font:inherit}button{cursor:pointer;border:0}:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 .hid{display:none!important}.muted{color:var(--mut);font-size:13px}
-.top{background:var(--ink);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.top{background:linear-gradient(90deg,#2a0f6b,#4b1fb0);border-bottom:3px solid var(--hi);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
 .top b{font:800 17px 'Bricolage Grotesque'}.av{width:34px;height:34px;border-radius:50%;background:var(--hi);color:var(--ink);display:grid;place-items:center;font-weight:800}
 .wrap{max-width:720px;margin:auto;padding:16px 14px 100px}.pt{margin:6px 0 14px;font-size:24px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;display:block;width:100%;text-align:left;color:inherit}
@@ -21,18 +21,18 @@ button,input,select{font:inherit}button{cursor:pointer;border:0}:focus-visible{o
 .item{cursor:pointer}.item h3{font-size:16px}
 .slip{background:#fff8d6;border:2px dashed var(--ink);border-radius:14px;padding:16px 18px;position:relative}
 .slip:before{content:"";position:absolute;left:-2px;top:-2px;bottom:-2px;width:10px;background:var(--hi);border-radius:14px 0 0 14px}
-.slip h2{font-size:26px;margin:2px 0}.tag{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;background:#e8ecf8;color:var(--ink)}.tag.g{background:#dff5ec;color:#08704c}.tag.r{background:#fde8e8;color:#a3262b}
-.btn{background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;font-weight:700}.btn.hi{background:var(--hi);color:var(--ink)}.btn.sec{background:#e8ecf8;color:var(--ink)}.btn.w{width:100%}.btn:disabled{opacity:.5}
+.slip h2{font-size:26px;margin:2px 0}.tag{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;background:#ebe5fa;color:var(--ink)}.tag.g{background:#dff5ec;color:#08704c}.tag.r{background:#fde8e8;color:#a3262b}
+.btn{background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;font-weight:700}.btn.hi{background:var(--hi);color:var(--ink)}.btn.sec{background:#ebe5fa;color:var(--ink)}.btn.w{width:100%}.btn:disabled{opacity:.5}
 .field{margin:10px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}.field input,.field select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:11px;background:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;min-height:104px}.tile b{display:block;font:800 17px 'Bricolage Grotesque';margin-top:8px}.tile span{font-size:26px}
-.note{padding:11px 13px;border-radius:11px;background:#eef2ff;font-size:14px;margin:10px 0}.note.err{background:#fde8e8;color:#8f1d22}.note.ok{background:#dff5ec;color:#08704c}
+.note{padding:11px 13px;border-radius:11px;background:#f1ecfd;font-size:14px;margin:10px 0}.note.err{background:#fde8e8;color:#8f1d22}.note.ok{background:#dff5ec;color:#08704c}
 .empty{text-align:center;color:var(--mut);padding:26px 10px}.nochk input{display:none}
 .rm{margin:-16px -14px 0}.rbar{background:var(--ink);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center}.rbar button{background:none;color:#fff;font-size:24px;padding:0 6px}
-.rvid{width:100%;aspect-ratio:16/9;border:0;background:#000;display:block}.rbn{padding:8px 14px;font-size:13px;background:#eef2ff}.rbn.live{background:#fde8e8;color:#8f1d22;font-weight:700}
-.rmsgs{padding:12px 14px 150px;display:grid;gap:8px}.bub{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 12px}.bub.st{background:#fff8d6;border-color:#f0d56b}.bub small{color:var(--mut);font-weight:700}
+.rvid{width:100%;aspect-ratio:16/9;border:0;background:#000;display:block}.rbn{padding:8px 14px;font-size:13px;background:#f1ecfd}.rbn.live{background:#fde8e8;color:#8f1d22;font-weight:700}
+.rmsgs{padding:12px 14px 150px;display:grid;gap:8px}.bub{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 12px}.bub.st{background:#fff8d6;border-color:#e0a800}.bub small{color:var(--mut);font-weight:700}
 .lk{background:none;color:var(--mut);padding:2px 0;font-size:13px;display:block}.lk.on{color:var(--bad);font-weight:700}
 .rsend{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
-.emo{display:flex;gap:6px;margin-bottom:8px;align-items:center}.emo button{background:#eef2ff;border-radius:20px;padding:6px 10px;font-size:18px}
+.emo{display:flex;gap:6px;margin-bottom:8px;align-items:center}.emo button{background:#f1ecfd;border-radius:20px;padding:6px 10px;font-size:18px}
 .rfl{position:fixed;left:0;right:0;bottom:130px;height:0;pointer-events:none;z-index:5}.rfl span{position:absolute;bottom:0;font-size:28px;animation:fl 2.4s ease-out forwards}
 @keyframes fl{to{transform:translateY(-240px);opacity:0}}@media(prefers-reduced-motion:reduce){.rfl span{animation-duration:.01s}}
 .chk{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;margin-bottom:7px;background:#fff}.chk input{width:18px;height:18px}
@@ -41,19 +41,19 @@ button,input,select{font:inherit}button{cursor:pointer;border:0}:focus-visible{o
 .auth{max-width:420px;margin:0 auto;padding:30px 16px}.auth h1{font-size:34px;line-height:1.05;margin-bottom:6px}
 .link{background:none;color:var(--ink);font-weight:700;text-decoration:underline;padding:0}
 .lbody{white-space:pre-wrap;line-height:1.75}.media{width:100%;border-radius:12px;margin:10px 0}
-.bar{height:10px;background:#e8ecf8;border-radius:9px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--ok)}.mb{margin-bottom:14px}
+.bar{height:10px;background:#ebe5fa;border-radius:9px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--ok)}.mb{margin-bottom:14px}
 /* CBT */
 .cbt{position:sticky;top:0;background:var(--ink);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:3}
 .tm{font-size:24px;font-variant-numeric:tabular-nums;background:#ffffff1a;padding:2px 12px;border-radius:10px}.tm.low{background:var(--bad)}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}.tabs button{white-space:nowrap;padding:8px 13px;border-radius:20px;background:#e8ecf8;color:var(--ink);font-weight:700}.tabs .on{background:var(--ink);color:#fff}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}.tabs button{white-space:nowrap;padding:8px 13px;border-radius:20px;background:#ebe5fa;color:var(--ink);font-weight:700}.tabs .on{background:var(--ink);color:#fff}
 .opt{display:flex;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;color:inherit}
-.opt b{flex:none;width:30px;height:30px;border-radius:50%;background:#e8ecf8;display:grid;place-items:center}.opt.sel{border-color:var(--ink);background:#eef2ff}.opt.sel b{background:var(--ink);color:#fff}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;background:#ebe5fa;display:grid;place-items:center}.opt.sel{border-color:var(--ink);background:#f1ecfd}.opt.sel b{background:var(--ink);color:#fff}
 .opt.right{border-color:var(--ok);background:#e9f8f1}.opt.wrong{border-color:var(--bad);background:#fdeeee}
-.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px}.pal button{height:38px;border-radius:9px;background:#e8ecf8;font-weight:700;color:var(--ink)}.pal .done{background:var(--ink);color:#fff}.pal .cur{outline:3px solid var(--hi)}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px}.pal button{height:38px;border-radius:9px;background:#ebe5fa;font-weight:700;color:var(--ink)}.pal .done{background:var(--ink);color:#fff}.pal .cur{outline:3px solid var(--hi)}
 .score{font-size:56px;font-weight:800;line-height:1}.why{background:#fff8d6;border-radius:10px;padding:10px;font-size:14px}
 @media(prefers-reduced-motion:no-preference){.pg{animation:in .25s ease}@keyframes in{from{opacity:0}to{opacity:1}}}
 .topic{margin:20px 0}.node{display:flex;gap:12px;align-items:center;width:100%;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px;color:inherit}
-.node .dot{width:38px;height:38px;border-radius:50%;background:#e8ecf8;display:grid;place-items:center;font-weight:800;flex:none}.node.done .dot{background:var(--ok);color:#fff}.node.next{border-color:var(--ink);box-shadow:0 0 0 3px var(--hi)}.node.next .dot{background:var(--ink);color:#fff}
+.node .dot{width:38px;height:38px;border-radius:50%;background:#ebe5fa;display:grid;place-items:center;font-weight:800;flex:none}.node.done .dot{background:var(--ok);color:#fff}.node.next{border-color:var(--ink);box-shadow:0 0 0 3px var(--hi)}.node.next .dot{background:var(--ink);color:#fff}
 .lbar{position:sticky;top:0;background:#fff;padding:12px 14px;display:flex;gap:12px;align-items:center;z-index:3;border-bottom:1px solid var(--line)}.lbar .bar{flex:1;margin:0}.lbar button{background:none;font-size:20px;color:var(--mut)}
 .lcard{padding:22px 18px 130px;font-size:17px;line-height:1.7}.lcard h2{font-size:24px;margin-bottom:12px}.lfoot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
 .stats2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.stats2 b{font:800 28px 'Bricolage Grotesque'}
@@ -61,7 +61,7 @@ img,video,iframe{max-width:100%}.top{position:sticky;top:0;z-index:20}.card .row
 @media(min-width:600px){.wrap{max-width:860px;padding:22px 26px 110px}.tiles{grid-template-columns:repeat(3,1fr)}.pal{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}.auth{padding-top:60px}}
 @media(min-width:900px){
  .nav{top:62px;bottom:0;right:auto;width:220px;flex-direction:column;justify-content:flex-start;gap:4px;padding:16px 10px;border-top:0;border-right:1px solid var(--line);z-index:15}
- .nav button{grid-auto-flow:column;justify-content:start;gap:12px;font-size:15px;padding:11px 14px;border-radius:12px;min-width:0}.nav button i{font-size:20px}.nav .on{background:#eef2ff}
+ .nav button{grid-auto-flow:column;justify-content:start;gap:12px;font-size:15px;padding:11px 14px;border-radius:12px;min-width:0}.nav button i{font-size:20px}.nav .on{background:#f1ecfd}
  .wrap{margin-left:220px;max-width:none;padding:30px 44px 60px}.wrap>.pg{max-width:900px;margin-left:auto;margin-right:auto}
  .pt{font-size:28px}.card{padding:20px}}
 body.nonav .wrap{margin-left:0}
@@ -72,7 +72,7 @@ body.nonav .wrap{margin-left:0}
  .rsend{padding-left:max(12px,calc((100% - 820px)/2));padding-right:max(12px,calc((100% - 820px)/2))}}
 </style></head><body>
 <section id="auth"><div class="auth">
-<h1>JAMB Prep Academy</h1><p class="muted">Lessons, live classes and timed practice tests in one place.</p><p class="muted" style="font-size:11px">Version 17</p>
+<img src="logo.jpg" alt="Qorevia Academy" style="width:min(220px,60%);border-radius:22px;display:block;margin:0 auto 10px;box-shadow:0 8px 24px rgba(42,15,107,.25)"><h1>Qorevia JAMB Prep</h1><p class="muted" style="font-weight:700;color:var(--ink)">Your Knowledge. Your Future. Your Victory.</p><p class="muted">Lessons, live classes and timed practice tests in one place.</p><p class="muted" style="font-size:11px">Version 18</p>
 <div class="card" style="margin-top:18px">
 <div id="fLogin"><h2>Sign in</h2>
 <div class="field"><label>Email</label><input id="le" type="email" autocomplete="email"></div>
@@ -87,7 +87,7 @@ body.nonav .wrap{margin-left:0}
 <div id="amsg" class="note hid"></div></div></div></section>
 
 <section id="app" class="hid">
-<div class="top" id="topbar"><b>JAMB Prep Academy</b><span style="display:flex;gap:14px;align-items:center"><button class="bell" id="bell" aria-label="Notifications">🔔<i id="bcount" class="hid"></i></button><div class="av" id="av" role="button" aria-label="My profile">S</div></span></div>
+<div class="top" id="topbar"><b style="color:var(--hi)">Qorevia</b> <b>JAMB Prep</b><span style="display:flex;gap:14px;align-items:center"><button class="bell" id="bell" aria-label="Notifications">🔔<i id="bcount" class="hid"></i></button><div class="av" id="av" role="button" aria-label="My profile">S</div></span></div>
 <main class="wrap">
 <div class="pg hid" id="p_pick"><h2 class="pt">Choose your course</h2><p class="muted">Pick the course you want to study. Your subjects are set for you.</p><div class="field"><input id="csearch" placeholder="Search for your course" style="width:100%;padding:12px;border:1.5px solid var(--line);border-radius:11px"></div><div id="courses"></div></div>
 
@@ -137,7 +137,7 @@ body.nonav .wrap{margin-left:0}
 <div class="pg hid" id="p_me"><h2 class="pt">My profile</h2><div id="mebox"></div><button class="btn sec w" id="out">Sign out</button></div>
 
 <div class="pg hid" id="p_cbt" style="margin:-16px -14px 0">
-<div class="cbt"><div><b id="ctitle"></b><div class="muted" style="color:#c9d3f5" id="qlab"></div></div><div class="tm" id="tm">00:00</div></div>
+<div class="cbt"><div><b id="ctitle"></b><div class="muted" style="color:#d9ccf7" id="qlab"></div></div><div class="tm" id="tm">00:00</div></div>
 <div style="padding:14px"><div class="tabs" id="ctabs"></div>
 <div class="card"><button class="lk" id="qsave" style="float:right"></button><span class="tag" id="qsub"></span><p id="qtext" style="font-size:17px;margin:10px 0 0"></p></div>
 <div id="opts"></div>
@@ -210,8 +210,8 @@ async function openSubject(id){const s=subs.find(x=>x.id===id);ST.sid=id;const e
  ST.prog=await loadProg();ST.topics=tp||[];ST.lessons=ls||[];const byT={};ST.lessons.forEach(l=>(byT[l.topic_id]??=[]).push(l));
  ST.order=[];ST.topics.forEach(t=>(byT[t.id]||[]).forEach(l=>ST.order.push(l.id)));
  const next=ST.order.find(i=>!ST.prog[i]?.completed),done=ST.order.filter(i=>ST.prog[i]?.completed).length,tot=ST.order.length;
- el.innerHTML=`<button class="link" data-back="1">‹ Subjects</button><div class="card" style="margin-top:10px;background:var(--ink);color:#fff"><div class="row"><span style="font-size:34px">${esc(s?.icon||"📘")}</span><span style="flex:1"><h2>${esc(s?.name)}</h2><span style="color:#c9d3f5;font-size:13px">${esc(s?.description||"")}</span></span></div>
- <div class="row" style="margin:12px 0 6px;color:#c9d3f5;font-size:13px"><span>${ST.topics.length} topics</span><span>${tot} lessons</span><span>⭐ ${done*10} XP</span></div><div class="bar" style="background:#ffffff33"><i style="width:${tot?Math.round(100*done/tot):0}%;background:var(--hi)"></i></div>
+ el.innerHTML=`<button class="link" data-back="1">‹ Subjects</button><div class="card" style="margin-top:10px;background:var(--ink);color:#fff"><div class="row"><span style="font-size:34px">${esc(s?.icon||"📘")}</span><span style="flex:1"><h2>${esc(s?.name)}</h2><span style="color:#d9ccf7;font-size:13px">${esc(s?.description||"")}</span></span></div>
+ <div class="row" style="margin:12px 0 6px;color:#d9ccf7;font-size:13px"><span>${ST.topics.length} topics</span><span>${tot} lessons</span><span>⭐ ${done*10} XP</span></div><div class="bar" style="background:#ffffff33"><i style="width:${tot?Math.round(100*done/tot):0}%;background:var(--hi)"></i></div>
  <div class="row" style="margin-top:12px"><button class="btn hi" data-lesson="${next||""}" ${next?"":"disabled"}>${done?"Continue":"Start learning"}</button><button class="btn sec" data-practice="1">Practice questions</button></div></div>`
  +(ST.topics.map(t=>`<div class="topic"><h3>${esc(t.name)}</h3><p class="muted">${esc(t.description||"")}</p>${(byT[t.id]||[]).map(l=>{const d=ST.prog[l.id]?.completed,n=l.id===next;return `<button class="node ${d?"done":""} ${n?"next":""}" data-lesson="${l.id}"><span class="dot">${d?"✓":n?"▶":"○"}</span><span style="flex:1;text-align:left"><b>${esc(l.title)}</b><div class="muted">${esc(l.summary||"")}${l.duration_minutes?", "+l.duration_minutes+" min":""}</div></span></button>`}).join("")||`<p class="muted">${days()||(mine.length&&false)?"Lessons coming soon.":"Lessons unlock when your access is active."}</p>`}</div>`).join("")||'<div class="empty">No topics yet.</div>')}
 function pagesFrom(l,rows){if(rows.length)return rows;const out=[];
@@ -285,8 +285,8 @@ async function submit(auto){const un=ex.questions.filter(q=>!ans[q.id]).length;
  if(error){alert(error.message);if(endAt>Date.now())tmr=setInterval(tick,1000);return}ls.del();result(data)}
 function result(r){go("res");const j=r.mode==="jamb";$("rtitle").textContent=r.title;$("rscore").textContent=r.score+" / "+r.max_score;
  $("rsub").innerHTML=r.by_subject.map(s=>`<div class="mb"><div class="row"><span>${esc(s.subject)}</span><b>${s.correct} of ${s.total} correct${j?", "+s.score+"/100":""}</b></div><div class="bar"><i style="width:${s.score}%"></i></div></div>`).join("");
- $("rrev").innerHTML=r.review.map((q,i)=>`<div class="card"><span class="tag">${esc(q.subject)}</span><p><b>${i+1}.</b> ${esc(q.text)}</p>${q.options.map(o=>`<div class="opt ${o.id===q.correct_option_id?"right":o.id===q.selected_option_id?"wrong":""}"><b>${esc(o.label)}</b><span>${esc(o.text)}</span></div>`).join("")}${q.selected_option_id?"":'<p class="muted">You did not answer this one.</p>'}${q.explanation?`<p class="why">${esc(q.explanation)}</p>`:""}<button class="lk ${q.bookmarked?"on":""}" data-bm="${q.id}">${q.bookmarked?"★ Saved":"☆ Save for later"}</button></div>`).join("")}
-$("rrev").onclick=async e=>{const b=e.target.closest("[data-bm]");if(!b)return;const r=await db.rpc("toggle_bookmark",{p_question:+b.dataset.bm});if(!r.error){b.classList.toggle("on",r.data);b.textContent=r.data?"★ Saved":"☆ Save for later"}};
+ $("rrev").innerHTML=r.review.map((q,i)=>`<div class="card"><span class="tag">${esc(q.subject)}</span><p><b>${i+1}.</b> ${esc(q.text)}</p>${q.options.map(o=>`<div class="opt ${o.id===q.correct_option_id?"right":o.id===q.selected_option_id?"wrong":""}"><b>${esc(o.label)}</b><span>${esc(o.text)}</span></div>`).join("")}${q.selected_option_id?"":'<p class="muted">You did not answer this one.</p>'}${q.explanation?`<p class="why">${esc(q.explanation)}</p>`:""}<button class="lk ${q.bookmarked?"on":""}" data-bm="${q.id}">${q.bookmarked?"★ Saved":"☆ Save for later"}</button> <button class="lk" data-rp="${q.id}" style="color:var(--mut)">⚑ Report a mistake</button></div>`).join("")}
+$("rrev").onclick=async e=>{const rp=e.target.closest("[data-rp]");if(rp){const why=prompt("What is wrong with this question? (you can leave this empty)");if(why===null)return;const {error}=await db.rpc("report_question",{p_question:+rp.dataset.rp,p_reason:why});rp.textContent=error?"⚑ "+error.message:"⚑ Thanks, we will check it";rp.disabled=!error;return}const b=e.target.closest("[data-bm]");if(!b)return;const r=await db.rpc("toggle_bookmark",{p_question:+b.dataset.bm});if(!r.error){b.classList.toggle("on",r.data);b.textContent=r.data?"★ Saved":"☆ Save for later"}};
 $("rimprove").onclick=()=>go("me");
 $("rhome").onclick=home;
 /* ---- SETTINGS: fill these in ---- */

@@ -2,7 +2,7 @@
 window.Mods = window.Mods || {};
 Mods.studio = {
 html: '<div id="stu"></div>',
-css: ".mod-studio .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.mod-studio .tabs button{border:0;border-radius:20px;padding:9px 16px;background:#e8ecf8;color:var(--ink);font-weight:700;cursor:pointer}.mod-studio .tabs .on{background:var(--ink);color:#fff}" +
+css: ".mod-studio .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.mod-studio .tabs button{border:0;border-radius:20px;padding:9px 16px;background:#ebe5fa;color:var(--ink);font-weight:700;cursor:pointer}.mod-studio .tabs .on{background:var(--ink);color:#fff}" +
  ".mod-studio .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.mod-studio .grid2{grid-template-columns:1fr}}" +
  ".mod-studio .dq{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}.mod-studio .dq.flag{border-color:#e5484d;background:#fff6f6}" +
  ".mod-studio .dq textarea{min-height:60px}.mod-studio .opt{display:flex;gap:8px;align-items:center;margin:6px 0}.mod-studio .opt input[type=text]{flex:1}.mod-studio .opt input[type=radio]{width:18px;height:18px;flex:none}" +
@@ -160,6 +160,8 @@ mount: function (db, user) {
   function draft_clear() { drafts = []; lesson = null; }
   root.oninput = root.onchange = function (e) {
     var t = e.target;
+    if (lesson && t.id === "ls_t") { lesson.title = t.value; return; }
+    if (lesson && t.id === "ls_s") { lesson.summary = t.value; return; }
     if (t.id === "st_sub") { $("st_top").innerHTML = topOpts(+t.value, null, tab === "q" ? "Every topic in this subject" : tab === "x" ? "No topic yet" : ""); return; }
     var card = t.closest && t.closest("[data-id]");
     if (card && t.dataset.f) { var d = drafts.filter(function (x) { return x._id === +card.dataset.id; })[0]; if (!d) return; var f = t.dataset.f;
