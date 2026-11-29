@@ -24,7 +24,7 @@ mount: function (db, user) {
   var root = $("ct"), S = { subject: null, topic: null, lesson: null, topics: [], lessons: [], view: "subjects" }, SUB = {}, QS = { page: 0, total: 0, items: [], q: "", filter: "all" }, PG = { rows: [], e: null }, qe = {}, st;
   var NOTOPIC = { id: null, name: "No topic yet" }, PAGE = 30;
   var FIELDS = {
-    subject: [["name", "Name", "text", 1], ["slug", "Short name (letters only, like biology)", "text", 1], ["description", "Description", "area"], ["icon", "Icon (one emoji)", "text"], ["sort_order", "Order", "num"], ["is_published", "Visible to students", "chk"]],
+    subject: [["name", "Name", "text", 1], ["slug", "Short name (letters only, like biology)", "text", 1], ["description", "Description", "area"], ["icon", "Icon (one emoji)", "text"], ["sort_order", "Order", "num"], ["is_published", "Visible to students", "chk"], ["visible_to_all", "Show to EVERY student (leave off so only students of a course that includes it see it)", "chk"]],
     topic: [["name", "Name", "text", 1], ["description", "Description", "area"], ["objectives", "Objectives (one per line: what a candidate should be able to do)", "area"], ["sort_order", "Order", "num"], ["is_published", "Visible to students", "chk"]],
     lesson: [["title", "Title", "text", 1], ["summary", "Short summary", "text"], ["lesson_type", "Type", "opt:written,audio,video"], ["written_content", "Notes (optional text)", "area"], ["audio_url", "Audio link (https)", "text"], ["video_url", "Video link (https)", "text"], ["duration_minutes", "Minutes", "num"], ["sort_order", "Order", "num"], ["is_published", "Visible to students", "chk"]]
   };
@@ -287,7 +287,7 @@ mount: function (db, user) {
       var ag = await db.from("lesson_pages").select("*").eq("lesson_id", S.lesson.id).order("position").order("id"); PG.rows = ag.data || []; return drawPages();
     }
     var act = d.act; if (!act) return;
-    if (act === "new-subject") return showForm("subject", null, { sort_order: Object.keys(SUB).length + 1 });
+    if (act === "new-subject") return showForm("subject", null, { sort_order: Object.keys(SUB).length + 1, visible_to_all: false });
     if (act === "edit-subject") return showForm("subject", S.subject);
     if (act === "new-topic") return showForm("topic", null, { sort_order: S.topics.length + 1 });
     if (act === "edit-topic") return showForm("topic", S.topic);

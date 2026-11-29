@@ -12,12 +12,24 @@ mount: function (db, user) {
   if (!document.getElementById("css-studio")) { var __s = document.createElement("style"); __s.id = "css-studio"; __s.textContent = Mods.studio.css; document.head.appendChild(__s); }
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var root = $("stu"), tab = "q", subjects = [], topics = [], drafts = [], lesson = null, seq = 0, stopFlag = false, busy = false, preset = window.StudioPreset || null; window.StudioPreset = null;
+  var LES = [], root = $("stu"), tab = "q", subjects = [], topics = [], drafts = [], lesson = null, seq = 0, stopFlag = false, busy = false, preset = window.StudioPreset || null; window.StudioPreset = null;
   if (preset && preset.mode === "lesson") tab = "l";
   function msg(t, k) { var e = $("stmsg"); if (e) e.innerHTML = t ? '<div class="note ' + (k || "") + '">' + esc(t) + "</div>" : ""; }
-  async function ai(body) { var r = await db.functions.invoke("ai-content", { body: body }); if (r.error) throw new Error(r.error.message); return r.data; }
+  var SUPA = "https://hsjaopfkyltvjpsxhdii.supabase.co", PUBKEY = "sb_publishable_UXN0budPmcKVEIcUKepfqA___bLRhpK";
+  async function ai(body) {
+    var s = await db.auth.getSession(), tok = s && s.data && s.data.session && s.data.session.access_token;
+    if (!tok) throw new Error("Please sign in again.");
+    var res; try { res = await fetch(SUPA + "/functions/v1/ai-content", { method: "POST", headers: { "Content-Type": "application/json", apikey: PUBKEY, Authorization: "Bearer " + tok }, body: JSON.stringify(body) }); }
+    catch (e) { throw new Error("Could not reach the AI function. Check your internet, and that an Edge Function named ai-content is deployed in Supabase."); }
+    var txt = await res.text(), j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+    if (res.status === 404) throw new Error("The AI function is not deployed yet. In Supabase open Edge Functions and create one named ai-content.");
+    if (!res.ok) throw new Error((j && (j.error || j.message)) || "The AI request failed (" + res.status + ").");
+    return j;
+  }
   var subOpts = function (sel) { return subjects.map(function (s) { return '<option value="' + s.id + '" ' + (s.id === sel ? "selected" : "") + ">" + esc(s.name) + "</option>"; }).join(""); };
   var topOpts = function (sid, sel, any) { return (any ? '<option value="">' + any + "</option>" : "") + topics.filter(function (t) { return t.subject_id === sid; }).map(function (t) { return '<option value="' + t.id + '" ' + (t.id === sel ? "selected" : "") + ">" + esc(t.name) + "</option>"; }).join(""); };
+  var pickOpts = function (tid) { var l = LES.filter(function (x) { return x.topic_id === tid; }), by = {}; l.forEach(function (x) { if (x.parent_id) (by[x.parent_id] = by[x.parent_id] || []).push(x); });
+    return '<option value="">Type my own below</option>' + l.filter(function (x) { return !x.parent_id; }).map(function (x) { return '<option value="' + x.id + '">' + esc(x.title) + (x.is_published ? "" : " (draft)") + "</option>" + (by[x.id] || []).map(function (c) { return '<option value="' + c.id + '">&nbsp;&nbsp;&nbsp;- ' + esc(c.title) + (c.is_published ? "" : " (draft)") + "</option>"; }).join(""); }).join(""); };
   var subName = function (id) { var s = subjects.filter(function (x) { return x.id === id; })[0]; return s ? s.name : ""; };
 
   function draw() {
@@ -27,7 +39,7 @@ mount: function (db, user) {
     var body = "";
     if (tab === "q") body = '<div class="card"><div class="grid2"><div class="field"><label>Subject</label><select id="st_sub">' + subOpts(sid) + '</select></div><div class="field"><label>Topic</label><select id="st_top">' + topOpts(sid, tid, "Every topic in this subject") + '</select></div><div class="field"><label>Questions per topic</label><select id="st_n"><option>5</option><option selected>10</option><option>15</option></select></div><div class="field"><label>Difficulty</label><select id="st_d"><option value="mixed">Mixed</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div></div><label class="chk"><input type="checkbox" id="st_v" checked>Double-check the answers (recommended: questions the AI is unsure about are flagged)</label><div class="actions"><button class="btn hi" id="st_go">Make questions</button><button class="btn sec hid" id="st_stop">Stop</button></div><div id="st_prog" class="muted" style="margin-top:8px"></div></div><div id="st_res"></div>';
     else if (tab === "x") body = '<div class="card"><p class="muted">Paste questions you wrote yourself or have permission to use, or choose a PDF. The AI tidies them into the right format. It does not make up answers: if the answer is missing you pick it.</p><div class="grid2"><div class="field"><label>Subject</label><select id="st_sub">' + subOpts(sid) + '</select></div><div class="field"><label>Topic (optional)</label><select id="st_top">' + topOpts(sid, tid, "No topic yet") + '</select></div><div class="field"><label>Year (only for real past questions)</label><input id="st_y" type="number" placeholder="e.g. 2019"></div><div class="field"><label>Or choose a PDF (under 4 MB)</label><input id="st_f" type="file" accept="application/pdf"></div></div><div class="field"><label>Paste the questions here</label><textarea id="st_t" style="min-height:140px"></textarea></div><label class="chk"><input type="checkbox" id="st_own">These questions are mine, or I have permission to use them</label><div class="actions"><button class="btn hi" id="st_ex">Tidy these questions</button></div></div><div id="st_res"></div>';
-    else if (tab === "l") body = '<div class="card"><div class="grid2"><div class="field"><label>Subject</label><select id="st_sub">' + subOpts(sid) + '</select></div><div class="field"><label>Topic</label><select id="st_top">' + topOpts(sid, tid) + '</select></div></div><div class="field"><label>Subtopic (the lesson to write)</label><input id="st_s" placeholder="e.g. Parts of a cell"></div><div class="actions"><button class="btn hi" id="st_dl">Draft the lesson</button></div></div><div id="st_res"></div>';
+    else if (tab === "l") body = '<div class="card"><div class="grid2"><div class="field"><label>Subject</label><select id="st_sub">' + subOpts(sid) + '</select></div><div class="field"><label>Topic</label><select id="st_top">' + topOpts(sid, tid) + '</select></div></div><div class="field"><label>Pick a subtopic from the syllabus</label><select id="st_pick">' + pickOpts(tid || (topics.filter(function (t) { return t.subject_id === sid; })[0] || {}).id) + '</select></div><div class="field"><label>Subtopic (the lesson to write)</label><input id="st_s" placeholder="e.g. Parts of a cell"></div><div class="actions"><button class="btn hi" id="st_dl">Draft the lesson</button></div></div><div id="st_res"></div>';
     else body = '<div id="st_res"><p class="muted">Loading...</p></div>';
     root.innerHTML = head + body;
     if (tab === "r") loadReports(); else if (tab === "l") drawLesson(); else drawDrafts();
@@ -47,8 +59,8 @@ mount: function (db, user) {
       '<div class="bar"><b id="st_cnt">' + kept + " selected</b><button class=\"btn sec\" data-all=\"1\">All</button><button class=\"btn sec\" data-all=\"0\">None</button><button class=\"btn sec\" data-all=\"ok\">Only unflagged</button><select id=\"st_pub\"><option value=\"0\">Save as hidden</option><option value=\"1\">Save and publish</option></select><button class=\"btn hi\" id=\"st_save\">Save selected</button></div>";
   }
   async function loadAll() {
-    var a = await Promise.all([db.from("subjects").select("id,name").order("sort_order"), db.from("topics").select("id,name,subject_id").order("sort_order")]);
-    subjects = a[0].data || []; topics = a[1].data || []; draw();
+    var a = await Promise.all([db.from("subjects").select("id,name").order("sort_order"), db.from("topics").select("id,name,subject_id").order("sort_order"), db.from("lessons").select("id,title,topic_id,parent_id,is_published").order("sort_order")]);
+    subjects = a[0].data || []; topics = a[1].data || []; LES = a[2].data || []; draw();
   }
 
   /* ----- make questions ----- */
@@ -64,7 +76,7 @@ mount: function (db, user) {
       try {
         r = await ai({ mode: "questions", subject: subName(sid), topic: t.name, count: n, difficulty: diff, verify: verify, avoid: (av.data || []).map(function (x) { return x.question_text; }) });
         (r.questions || []).forEach(function (q) { q.subject_id = sid; q.topic = t.name; q.keep = !q.check; q._id = ++seq; drafts.push(q); });
-      } catch (e) { fails.push(t.name + ": " + e.message); if (/limit|key|credit|set up|model|signed|staff/i.test(e.message)) break; }
+      } catch (e) { fails.push(t.name + ": " + e.message); if (/limit|key|credit|set up|model|signed|staff|deployed|reach/i.test(e.message)) break; }
       drawDrafts();
     }
     busy = false; $("st_go").disabled = false; $("st_stop").classList.add("hid"); $("st_prog").textContent = "";
@@ -103,7 +115,7 @@ mount: function (db, user) {
     var sid = +$("st_sub").value, tv = $("st_top").value, sub = $("st_s").value.trim();
     if (!tv) return msg("Choose a topic first.", "err"); if (!sub) return msg("Type the subtopic to write.", "err");
     var t = topics.filter(function (x) { return x.id === +tv; })[0]; $("st_dl").disabled = true; msg("Writing the lesson...");
-    try { var r = await ai({ mode: "lesson", subject: subName(sid), topic: t.name, subtopic: sub }); lesson = r.lesson; lesson.topic_id = t.id; msg("Lesson drafted. Read it, fix anything, then save.", "ok"); }
+    try { var r = await ai({ mode: "lesson", subject: subName(sid), topic: t.name, subtopic: sub }); lesson = r.lesson; lesson.topic_id = t.id; var pk = LES.filter(function (x) { return x.id === +$("st_pick").value; })[0]; lesson.existing_id = pk && pk.title.toLowerCase() === sub.toLowerCase() ? pk.id : null; if (lesson.existing_id) lesson.title = pk.title; msg("Lesson drafted. Read it, fix anything, then save.", "ok"); }
     catch (e) { msg(e.message, "err"); }
     $("st_dl").disabled = false; drawLesson();
   }
@@ -124,12 +136,19 @@ mount: function (db, user) {
       else pages.push({ kind: "text", title: p.title || null, body: p.body, position: (i + 1) * 10 });
     }
     $("ls_save").disabled = true;
-    var cnt = await db.from("lessons").select("id", { count: "exact", head: true }).eq("topic_id", lesson.topic_id);
-    var ins = await db.from("lessons").insert({ topic_id: lesson.topic_id, title: title, summary: $("ls_s").value.trim() || null, lesson_type: "written", sort_order: (cnt.count || 0) + 1, is_published: false }).select("id").single();
-    if (ins.error) { $("ls_save").disabled = false; return msg(ins.error.message, "err"); }
-    pages.forEach(function (x) { x.lesson_id = ins.data.id; });
+    var lid = lesson.existing_id, sum = $("ls_s").value.trim() || null;
+    if (lid) {
+      var up = await db.from("lessons").update({ summary: sum, title: title }).eq("id", lid); if (up.error) { $("ls_save").disabled = false; return msg(up.error.message, "err"); }
+      var oc = await db.from("lesson_pages").select("id", { count: "exact", head: true }).eq("lesson_id", lid); var off = (oc.count || 0) * 10; pages.forEach(function (x) { x.position += off; });
+    } else {
+      var cnt = await db.from("lessons").select("id", { count: "exact", head: true }).eq("topic_id", lesson.topic_id);
+      var ins = await db.from("lessons").insert({ topic_id: lesson.topic_id, title: title, summary: sum, lesson_type: "written", sort_order: (cnt.count || 0) + 1, is_published: false }).select("id").single();
+      if (ins.error) { $("ls_save").disabled = false; return msg(ins.error.message, "err"); }
+      lid = ins.data.id;
+    }
+    pages.forEach(function (x) { x.lesson_id = lid; });
     var r = await db.from("lesson_pages").insert(pages); if (r.error) { $("ls_save").disabled = false; return msg("The lesson was created but its pages failed: " + r.error.message, "err"); }
-    lesson = null; drawLesson(); msg("Lesson saved as hidden. Open it in Content to add pictures, then show it to students.", "ok");
+    lesson = null; loadAllQuiet(); drawLesson(); msg("Lesson saved as hidden. Open it in Content to add pictures, then show it to students.", "ok");
   }
 
   /* ----- student reports ----- */
@@ -157,12 +176,15 @@ mount: function (db, user) {
     if (d.rhide) { r = await db.from("questions").update({ is_published: false }).eq("id", +d.rhide); if (r.error) return msg(r.error.message, "err"); await db.rpc("resolve_reports", { p_question: +d.rhide }); return loadReports(); }
     if (d.rok) { r = await db.rpc("resolve_reports", { p_question: +d.rok }); if (r.error) return msg(r.error.message, "err"); return loadReports(); }
   };
+  async function loadAllQuiet() { var q = await db.from("lessons").select("id,title,topic_id,parent_id,is_published").order("sort_order"); LES = q.data || LES; }
   function draft_clear() { drafts = []; lesson = null; }
   root.oninput = root.onchange = function (e) {
     var t = e.target;
     if (lesson && t.id === "ls_t") { lesson.title = t.value; return; }
     if (lesson && t.id === "ls_s") { lesson.summary = t.value; return; }
-    if (t.id === "st_sub") { $("st_top").innerHTML = topOpts(+t.value, null, tab === "q" ? "Every topic in this subject" : tab === "x" ? "No topic yet" : ""); return; }
+    if (t.id === "st_sub") { $("st_top").innerHTML = topOpts(+t.value, null, tab === "q" ? "Every topic in this subject" : tab === "x" ? "No topic yet" : ""); if ($("st_pick")) $("st_pick").innerHTML = pickOpts(+$("st_top").value); return; }
+    if (t.id === "st_top" && $("st_pick")) { $("st_pick").innerHTML = pickOpts(+t.value); return; }
+    if (t.id === "st_pick") { var pl = LES.filter(function (x) { return x.id === +t.value; })[0]; if (pl) $("st_s").value = pl.title; return; }
     var card = t.closest && t.closest("[data-id]");
     if (card && t.dataset.f) { var d = drafts.filter(function (x) { return x._id === +card.dataset.id; })[0]; if (!d) return; var f = t.dataset.f;
       if (f === "keep") { d.keep = t.checked; var c = $("st_cnt"); if (c) c.textContent = drafts.filter(function (x) { return x.keep; }).length + " selected"; }

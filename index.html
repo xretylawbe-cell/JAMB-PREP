@@ -70,7 +70,30 @@ body.nonav .wrap{margin-left:0}
  .lcard{max-width:760px;margin:0 auto}.lbar,.lfoot{padding-left:max(16px,calc((100% - 760px)/2));padding-right:max(16px,calc((100% - 760px)/2))}
  #rvid,.rmsgs{max-width:820px;margin-left:auto;margin-right:auto}.rbn{padding-left:max(14px,calc((100% - 820px)/2));padding-right:max(14px,calc((100% - 820px)/2))}
  .rsend{padding-left:max(12px,calc((100% - 820px)/2));padding-right:max(12px,calc((100% - 820px)/2))}}
-.obj{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:6px 0 10px}.obj summary{cursor:pointer;font-weight:700;color:var(--ink)}.obj ul{margin:8px 0 2px;padding-left:20px;color:#3a3560;font-size:14px}</style></head><body>
+.obj{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:6px 0 10px}.obj summary{cursor:pointer;font-weight:700;color:var(--ink)}.obj ul{margin:8px 0 2px;padding-left:20px;color:#3a3560;font-size:14px}
+/* ===== Qorevia premium layer ===== */
+:root{--sh:0 1px 2px rgba(42,15,107,.06),0 10px 28px -14px rgba(42,15,107,.22);--sh2:0 24px 60px -20px rgba(42,15,107,.45)}
+body{background:radial-gradient(900px 420px at 100% -10%,#e9defc 0,transparent 60%),var(--paper);-webkit-font-smoothing:antialiased}
+button{transition:transform .12s,box-shadow .15s,background .15s,opacity .15s}button:active{transform:scale(.97)}
+.card{border-radius:20px;box-shadow:var(--sh)}.card.item{transition:transform .15s,border-color .15s,box-shadow .15s}.card.item:hover{transform:translateY(-2px);border-color:#cdbff0}
+.btn{border-radius:14px;box-shadow:0 8px 16px -10px rgba(42,15,107,.8)}.btn:hover{background:#4b1fb0;transform:translateY(-1px)}.btn.hi{box-shadow:0 8px 16px -10px rgba(246,180,0,.95)}.btn.hi:hover{background:#ffc21a}.btn.sec{box-shadow:none}.btn.sec:hover{background:#ded3f7}
+.field input,.field select,.field textarea{border-radius:13px;transition:border-color .15s,box-shadow .15s}.field input:focus,.field select:focus{outline:0;border-color:#4b1fb0;box-shadow:0 0 0 4px rgba(75,31,176,.12)}
+.top{backdrop-filter:blur(8px)}
+.tile{border-radius:20px;box-shadow:var(--sh);transition:transform .15s,border-color .15s;min-height:112px}.tile:hover{transform:translateY(-2px);border-color:#cdbff0}
+.tile>span:first-child{display:grid!important;place-items:center;width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#2a0f6b,#4b1fb0);font-size:22px!important;box-shadow:0 8px 16px -10px rgba(42,15,107,.8)}
+.slip{border-radius:20px;box-shadow:var(--sh)}
+.node{border-radius:18px;box-shadow:var(--sh);transition:transform .15s,border-color .15s}.node:hover{transform:translateX(2px);border-color:#cdbff0}.node.next{box-shadow:0 0 0 3px var(--hi),var(--sh)}
+.bar{height:9px}.bar i{background:linear-gradient(90deg,#0f9d6b,#34d399);border-radius:9px;transition:width .5s}
+.opt{border-radius:16px;transition:border-color .15s,background .15s,transform .1s}.opt:hover{border-color:#b9a7ec}
+.tabs{background:var(--tint2,#ebe5fa);padding:4px;border-radius:14px;display:inline-flex;max-width:100%}.tabs button{background:transparent;border-radius:10px;color:var(--mut)}.tabs .on{background:#fff;color:var(--ink);box-shadow:0 2px 8px -2px rgba(42,15,107,.3)}
+.nav{background:rgba(255,255,255,.92);backdrop-filter:blur(12px)}.nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.nav button{font-weight:700;border-radius:14px;padding:6px 4px}.nav .on span{border-bottom:3px solid var(--hi);padding-bottom:1px}
+.bell svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.auth{background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:var(--sh2);margin-top:24px;padding:26px 20px}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:18px}
+.lcard{border-radius:0}.lfoot{backdrop-filter:blur(10px)}
+@media(min-width:900px){.nav{background:#fff}.nav button svg{width:20px;height:20px}.nav .on span{border:0}.nav .on:before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--hi)}.nav button{position:relative}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
 <section id="auth"><div class="auth">
 <img src="logo.jpg" alt="Qorevia Academy" style="width:min(220px,60%);border-radius:22px;display:block;margin:0 auto 10px;box-shadow:0 8px 24px rgba(42,15,107,.25)"><h1>Qorevia JAMB Prep</h1><p class="muted" style="font-weight:700;color:var(--ink)">Your Knowledge. Your Future. Your Victory.</p><p class="muted">Lessons, live classes and timed practice tests in one place.</p><p class="muted" style="font-size:11px">Version 18</p>
 <div class="card" style="margin-top:18px">
@@ -87,7 +110,7 @@ body.nonav .wrap{margin-left:0}
 <div id="amsg" class="note hid"></div></div></div></section>
 
 <section id="app" class="hid">
-<div class="top" id="topbar"><b style="color:var(--hi)">Qorevia</b> <b>JAMB Prep</b><span style="display:flex;gap:14px;align-items:center"><button class="bell" id="bell" aria-label="Notifications">🔔<i id="bcount" class="hid"></i></button><div class="av" id="av" role="button" aria-label="My profile">S</div></span></div>
+<div class="top" id="topbar"><b style="color:var(--hi)">Qorevia</b> <b>JAMB Prep</b><span style="display:flex;gap:14px;align-items:center"><button class="bell" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg><i id="bcount" class="hid"></i></button><div class="av" id="av" role="button" aria-label="My profile">S</div></span></div>
 <main class="wrap">
 <div class="pg hid" id="p_pick"><h2 class="pt">Choose your course</h2><p class="muted">Pick the course you want to study. Your subjects are set for you.</p><div class="field"><input id="csearch" placeholder="Search for your course" style="width:100%;padding:12px;border:1.5px solid var(--line);border-radius:11px"></div><div id="courses"></div></div>
 
@@ -149,7 +172,7 @@ body.nonav .wrap{margin-left:0}
 <div class="card"><div class="muted" id="rtitle"></div><div class="score" id="rscore"></div><div style="margin-top:16px" id="rsub"></div></div>
 <h3 style="margin:16px 0 10px">Review your answers</h3><div id="rrev"></div><button class="btn sec w" id="rimprove" style="margin-bottom:8px">See where to improve</button><button class="btn w" id="rhome">Back to home</button></div>
 </main>
-<nav class="nav" id="nav"><button data-p="home"><i>⌂</i>Home</button><button data-p="study"><i>📚</i>Learn</button><button data-p="test"><i>⏱️</i>Test</button><button data-p="classes"><i>🎥</i>Classes</button><button data-p="me"><i>◉</i>Me</button></nav>
+<nav class="nav" id="nav"><button data-p="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Home</span></button><button data-p="study"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5v14zM20 17v4H6.5A2.5 2.5 0 014 18.5"/></svg><span>Learn</span></button><button data-p="test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18M9 1h6"/></svg><span>Test</span></button><button data-p="classes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l5-3v10l-5-3M3 6h12v12H3z"/></svg><span>Classes</span></button><button data-p="me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8"/></svg><span>Me</span></button></nav>
 </section>
 <script>
 (()=>{
@@ -200,7 +223,7 @@ let ST={sid:0,order:[],lessons:[],topics:[],prog:{}},LP=null;
 const fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
 async function loadProg(){const {data}=await db.from("lesson_progress").select("lesson_id,completed,last_position_seconds").eq("student_id",me.id);const m={};(data||[]).forEach(x=>m[x.lesson_id]=x);return m}
 async function showSubs(){ST.sid=0;const el=$("study");el.innerHTML='<h2 class="pt">Subjects</h2><div id="sl"><div class="empty">Loading...</div></div>';
- const [a,b,c,pg]=await Promise.all([db.from("subjects").select("*").eq("is_published",true).order("sort_order"),db.from("topics").select("id,subject_id").eq("is_published",true),db.from("lessons").select("id,topic_id").eq("is_published",true),loadProg()]);
+ const [a,b,c,pg]=await Promise.all([loadSubjects().then(d=>({data:d})),db.from("topics").select("id,subject_id").eq("is_published",true),db.from("lessons").select("id,topic_id").eq("is_published",true),loadProg()]);
  subs=a.data||[];const tsub={};(b.data||[]).forEach(t=>tsub[t.id]=t.subject_id);const tot={},dn={};
  (c.data||[]).forEach(l=>{const s=tsub[l.topic_id];if(!s)return;tot[s]=(tot[s]||0)+1;if(pg[l.id]?.completed)dn[s]=(dn[s]||0)+1});
  $("sl").innerHTML=subs.map(s=>{const t=tot[s.id]||0,d=dn[s.id]||0;return `<button class="card item" data-s="${s.id}"><div class="row"><span style="font-size:28px">${esc(s.icon||"📘")}</span><span style="flex:1;text-align:left"><h3>${esc(s.name)}</h3><span class="muted">${t?d+" of "+t+" lessons done":"No lessons yet"}</span></span><span>›</span></div>${t?`<div class="bar"><i style="width:${Math.round(100*d/t)}%"></i></div>`:""}</button>`}).join("")||'<div class="empty">No subjects yet for your course.</div>'}
@@ -252,8 +275,16 @@ async function loadMe(){const [a,p]=await Promise.all([
  db.from("exam_attempts").select("exam_title,score,total_questions,mode,submitted_at").eq("student_id",me.id).eq("status","submitted").order("submitted_at",{ascending:false}).limit(8),
  db.from("lesson_progress").select("id").eq("student_id",me.id).eq("completed",true)]);
  $("mebox").innerHTML=profH()+'<div id="improve"></div>'+`<div class="card"><div class="score">${(p.data||[]).length}</div><div class="muted">lessons completed</div></div><h3 style="margin:14px 0 8px">Recent tests</h3>`+((a.data||[]).map(x=>`<div class="card row"><span><b>${esc(x.exam_title)}</b><div class="muted">${esc(new Date(x.submitted_at).toLocaleDateString())}</div></span><b>${x.score}/${x.mode==="jamb"?400:x.total_questions}</b></div>`).join("")||'<div class="empty">You have not written a test yet.</div>');loadImprove()}
+/* a student sees only the subjects of their own course, plus any subject marked visible to everyone */
+async function loadSubjects(){const {data}=await db.from("subjects").select("*").eq("is_published",true).order("sort_order");let l=data||[];
+ if(prof&&prof.role&&prof.role!=="student")return l;
+ let ok=null;const r=await db.rpc("my_subject_ids");if(!r.error)ok=new Set((r.data||[]).map(x=>typeof x==="object"?Object.values(x)[0]:x));
+ else{const {data:sc}=await db.from("student_courses").select("course_id").eq("student_id",me.id),ids=(sc||[]).map(x=>x.course_id);ok=new Set();
+  if(ids.length){const {data:cs}=await db.from("course_subjects").select("subject_id").in("course_id",ids);(cs||[]).forEach(x=>ok.add(x.subject_id))}
+  l=l.filter(s=>s.visible_to_all===true||s.slug==="use-of-english"||ok.has(s.id))}
+ return l.filter(s=>ok.has(s.id)||s.visible_to_all===true)}
 /* test setup */
-async function setupTest(){if(!subs.length){const {data}=await db.from("subjects").select("*").eq("is_published",true).order("sort_order");subs=data||[]}
+async function setupTest(){if(!subs.length){subs=await loadSubjects()}
  const eng=subs.find(s=>s.slug==="use-of-english"),oth=subs.filter(s=>s!==eng);
  $("jambsubs").innerHTML=(eng?`<label class="chk"><input type="checkbox" checked disabled>${esc(eng.name)} (compulsory)</label>`:'<div class="note err">Use of English is not in your course yet.</div>')+oth.map(s=>`<label class="chk"><input type="checkbox" value="${s.id}">${esc(s.name)}</label>`).join("");
  $("onesub").innerHTML=subs.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");loadYears()}
