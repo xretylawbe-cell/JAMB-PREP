@@ -3,7 +3,8 @@
 window.Mods = window.Mods || {};
 Mods.content = {
 html: '<div id="ct"></div>',
-css: ".mod-content .crumbs{margin-bottom:10px;color:var(--mut);font-size:14px}" +
+css: ".mod-content .objs{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}.mod-content .objs summary{cursor:pointer;font-weight:700;color:var(--ink)}.mod-content .objs ul{margin:8px 0 2px;padding-left:20px;font-size:14px}" +
+ ".mod-content .crumbs{margin-bottom:10px;color:var(--mut);font-size:14px}" +
  ".mod-content .link{background:none;border:0;color:var(--ink);font-weight:700;text-decoration:underline;padding:0;cursor:pointer}" +
  ".mod-content .rowx{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}" +
  ".mod-content .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}" +
@@ -24,7 +25,7 @@ mount: function (db, user) {
   var NOTOPIC = { id: null, name: "No topic yet" }, PAGE = 30;
   var FIELDS = {
     subject: [["name", "Name", "text", 1], ["slug", "Short name (letters only, like biology)", "text", 1], ["description", "Description", "area"], ["icon", "Icon (one emoji)", "text"], ["sort_order", "Order", "num"], ["is_published", "Visible to students", "chk"]],
-    topic: [["name", "Name", "text", 1], ["description", "Description", "area"], ["sort_order", "Order", "num"], ["is_published", "Visible to students", "chk"]],
+    topic: [["name", "Name", "text", 1], ["description", "Description", "area"], ["objectives", "Objectives (one per line: what a candidate should be able to do)", "area"], ["sort_order", "Order", "num"], ["is_published", "Visible to students", "chk"]],
     lesson: [["title", "Title", "text", 1], ["summary", "Short summary", "text"], ["lesson_type", "Type", "opt:written,audio,video"], ["written_content", "Notes (optional text)", "area"], ["audio_url", "Audio link (https)", "text"], ["video_url", "Video link (https)", "text"], ["duration_minutes", "Minutes", "num"], ["sort_order", "Order", "num"], ["is_published", "Visible to students", "chk"]]
   };
   var TABLE = { subject: "subjects", topic: "topics", lesson: "lessons" };
@@ -59,7 +60,7 @@ mount: function (db, user) {
     return '<div class="field"><label>' + l + '</label><input id="' + id + '" type="' + (t === "num" ? "number" : "text") + '" value="' + esc(v) + '"></div>';
   }
   function showForm(kind, row, defaults) {
-    S.form = { kind: kind, row: row };
+    S.form = { kind: kind, row: row, parent: (defaults && defaults.parent_id) || null };
     var f = FIELDS[kind], d = defaults || {};
     $("ctform").innerHTML = '<div class="card"><h3>' + (row ? "Edit" : "New") + " " + kind + "</h3>" + f.map(function (x) {
       var v = row ? row[x[0]] : (x[0] in d ? d[x[0]] : (x[2] === "chk" ? true : ""));
@@ -79,7 +80,7 @@ mount: function (db, user) {
     if (bad) return ctfm(bad, "err");
     if (kind === "lesson") for (i = 0; i < 2; i++) { x = ["audio_url", "video_url"][i]; if (r[x] && !/^https:\/\//i.test(r[x])) return ctfm("Links must start with https://", "err"); }
     if (kind === "topic" && !row) r.subject_id = S.subject.id;
-    if (kind === "lesson" && !row) r.topic_id = S.topic.id;
+    if (kind === "lesson" && !row) { r.topic_id = S.topic.id; if (S.form.parent) r.parent_id = S.form.parent; }
     var res = await (row ? db.from(TABLE[kind]).update(r).eq("id", row.id) : db.from(TABLE[kind]).insert(r));
     if (res.error) return ctfm(res.error.message, "err");
     S.form = null;
@@ -129,18 +130,23 @@ mount: function (db, user) {
     if (!t) return showSubject(S.subject.id);
     S.topic = t; var lessons = [], pc = {};
     if (id !== null) {
-      var lr = await db.from("lessons").select("id,title,summary,is_published,sort_order,lesson_type,duration_minutes").eq("topic_id", id).order("sort_order");
-      lessons = lr.data || [];
-      if (lessons.length) { var pr = await db.from("lesson_pages").select("lesson_id").in("lesson_id", lessons.map(function (l) { return l.id; })); (pr.data || []).forEach(function (p) { pc[p.lesson_id] = (pc[p.lesson_id] || 0) + 1; }); }
+      var lr = await db.from("lessons").select("id,title,summary,is_published,sort_order,lesson_type,duration_minutes,parent_id").eq("topic_id", id).order("sort_order");
+      var allL = lr.data || [], ids0 = {}; allL.forEach(function (l) { ids0[l.id] = 1; }); S.subs = {};
+      lessons = allL.filter(function (l) { return !l.parent_id || !ids0[l.parent_id]; });
+      allL.filter(function (l) { return l.parent_id && ids0[l.parent_id]; }).forEach(function (l) { (S.subs[l.parent_id] = S.subs[l.parent_id] || []).push(l); });
+      if (allL.length) { var pr = await db.from("lesson_pages").select("lesson_id").in("lesson_id", allL.map(function (l) { return l.id; })); (pr.data || []).forEach(function (p) { pc[p.lesson_id] = (pc[p.lesson_id] || 0) + 1; }); }
     }
     S.lessons = lessons; QS = { page: 0, total: 0, items: [], q: "", filter: "all" };
     root.innerHTML = crumbs("topic") + '<div class="hdr"><div class="rowx"><h2 style="margin:0">' + esc(t.name) + "</h2>" + (t.is_published === false ? '<span class="tag r">Hidden</span>' : "") + "</div>" +
-      (id !== null ? '<div class="muted">' + esc(t.description || "") + '</div><div class="actions"><button class="btn sec" data-act="edit-topic">Edit</button><button class="btn sec" data-act="toggle-topic">' + (t.is_published ? "Hide from students" : "Show to students") + '</button><button class="btn sec" data-act="del-topic">Delete</button></div>' : '<div class="muted">Questions that are not in a topic yet. Open one and choose a topic to move it.</div>') + "</div>" +
+      (id !== null ? '<div class="muted">' + esc(t.description || "") + '</div>' + (t.objectives ? '<details class="objs"><summary>Objectives (' + t.objectives.split("\n").filter(Boolean).length + ')</summary><ul>' + t.objectives.split("\n").filter(Boolean).map(function (o) { return "<li>" + esc(o) + "</li>"; }).join("") + "</ul></details>" : "") + '<div class="actions"><button class="btn sec" data-act="edit-topic">Edit</button><button class="btn sec" data-act="toggle-topic">' + (t.is_published ? "Hide from students" : "Show to students") + '</button><button class="btn sec" data-act="del-topic">Delete</button></div>' : '<div class="muted">Questions that are not in a topic yet. Open one and choose a topic to move it.</div>') + "</div>" +
       '<div class="actions" style="margin:0 0 10px">' + (id !== null ? '<button class="btn hi" data-act="studio-q">✨ Make questions here</button><button class="btn hi" data-act="studio-l">✨ Draft a lesson here</button>' : "") + '<button class="btn" data-act="publish-topic">Publish hidden questions here</button></div><div id="ctform"></div><div id="ctmsg"></div>' +
-      (id !== null ? '<div class="rowx"><h3 class="sec" style="margin:8px 0">Subtopics (lessons)</h3><button class="btn hi" data-act="new-lesson">+ New subtopic</button></div>' +
+      (id !== null ? '<div class="rowx"><h3 class="sec" style="margin:8px 0">Subtopics and sub-subtopics</h3><button class="btn hi" data-act="new-lesson">+ New subtopic</button></div>' +
         (lessons.map(function (l, i) {
           return '<div class="item row"><button class="rowmain" data-ol="' + l.id + '"><b>' + esc(l.title) + "</b> " + (l.is_published ? "" : '<span class="tag r">Hidden</span>') + '<div class="chips">' + chip(pc[l.id] || 0, "page") + (l.duration_minutes ? "<i>" + l.duration_minutes + " min</i>" : "") + "</div></button>" +
-            '<button class="btn sec" data-mv="lesson" data-i="' + i + '" data-d="-1" aria-label="Move up">↑</button><button class="btn sec" data-mv="lesson" data-i="' + i + '" data-d="1" aria-label="Move down">↓</button></div>';
+            '<button class="btn sec" data-mv="lesson" data-i="' + i + '" data-d="-1" aria-label="Move up">↑</button><button class="btn sec" data-mv="lesson" data-i="' + i + '" data-d="1" aria-label="Move down">↓</button><button class="btn sec" data-act="new-sub" data-p="' + l.id + '">+ Sub</button></div>' +
+            ((S.subs[l.id] || []).map(function (c) {
+              return '<div class="item row" style="margin-left:22px;border-left:4px solid var(--hi)"><button class="rowmain" data-ol="' + c.id + '"><b>' + esc(c.title) + "</b> " + (c.is_published ? "" : '<span class="tag r">Hidden</span>') + '<div class="chips">' + chip(pc[c.id] || 0, "page") + "</div></button></div>";
+            }).join(""));
         }).join("") || '<div class="empty">No subtopics yet.</div>') : "") +
       '<div class="rowx"><h3 class="sec" style="margin:14px 0 8px">Questions</h3><button class="btn hi" data-act="new-q">+ New question</button></div>' +
       '<div class="toolbar"><input id="qsearch" placeholder="Search questions"><select id="qfilter"><option value="all">All</option><option value="hidden">Hidden only</option><option value="shown">Published only</option></select></div><div id="qlist"></div><div id="qmore" class="actions"></div>';
@@ -287,6 +293,7 @@ mount: function (db, user) {
     if (act === "edit-topic") return showForm("topic", S.topic);
     if (act === "new-lesson") return showForm("lesson", null, { sort_order: (S.lessons || []).length + 1, lesson_type: "written" });
     if (act === "edit-lesson") return showForm("lesson", S.lesson);
+    if (act === "new-sub") return showForm("lesson", null, { sort_order: ((S.subs && S.subs[d.p]) || []).length + 1, lesson_type: "written", parent_id: +d.p });
     if (act === "save-form") return saveForm();
     if (act === "cancel-form") { $("ctform").innerHTML = ""; return; }
     if (act === "cancel-page") { $("pgform").innerHTML = ""; return; }

@@ -19,7 +19,7 @@ input,select,textarea,button{font:inherit}input,select,textarea{width:100%;paddi
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
 .note{padding:10px 12px;border-radius:10px;background:#f1ecfd;margin:10px 0;font-size:14px}.err{background:#fde8e8;color:#8f1d22}.ok{background:#dff5ec;color:#08704c}.hid{display:none!important}
 .chk{display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:6px}.chk input{width:18px;height:18px}.muted{color:var(--mut);font-size:13px}
-.embed header{display:none}#t_c>.grid:first-child{display:none}.embed .wrap{padding-top:8px}</style><script>if(/[?&]embed/.test(location.search))document.documentElement.className='embed'</script></head><body>
+.embed header{display:none}#t_c>.grid:first-child{display:none}.embed .wrap{padding-top:8px}</style><script>if(/[?&]embed/.test(location.search))document.documentElement.className='embed'+(location.hash?' single':'')</script><link rel="stylesheet" href="ui.css"><style>.embed.single .tabs{display:none}.embed .wrap{padding-top:12px}</style></head><body>
 <header><b class="br">Staff: Courses and Questions</b><a href="admin.html">Lessons and classes ›</a></header>
 <div class="wrap">
 <section id="login" class="card" style="max-width:420px;margin:40px auto"><h2>Staff sign in</h2>
@@ -27,38 +27,26 @@ input,select,textarea,button{font:inherit}input,select,textarea{width:100%;paddi
 <button class="btn" id="go">Sign in</button><div id="lm" class="note hid"></div></section>
 
 <section id="main" class="hid">
-<div class="tabs"><button class="on" data-t="c">Courses and access</button><button data-t="q">Questions</button><button data-t="t">Tasks and payments</button><button data-t="s">Settings and promos</button></div>
+<div class="tabs"><button class="on" data-t="q">Questions</button><button data-t="t">Tasks and payments</button><button data-t="s">Settings and promos</button></div>
 
-<div id="t_c">
-<div class="grid"><div class="card"><h3>New course</h3>
-<div class="field"><label>Name</label><input id="cn" placeholder="Science"></div><div class="field"><label>Slug</label><input id="cslug" placeholder="science"></div>
-<div class="field"><label>Monthly price (₦)</label><input id="cp" type="number" min="0"></div><div class="field"><label>Description</label><input id="cd"></div>
-<button class="btn" id="addC">Save course</button><div id="m1"></div></div>
-<div class="card"><h3>Subjects in a course</h3><div class="field"><label>Course</label><select id="ac"></select></div><div id="sj"></div>
-<button class="btn" id="saveS">Save subjects</button><div id="m2"></div></div></div>
-<div class="card"><h3>Give a student access days</h3><p class="muted">Use this to activate a student until payments are added. Days stack on any time left.</p>
-<div class="grid"><div class="field"><label>Student email</label><input id="ge" type="email"></div><div class="field"><label>Course</label><select id="gc"></select></div></div>
-<div class="field"><label>Days</label><input id="gd" type="number" value="30" min="1"></div><button class="btn hi" id="grant">Grant access</button><div id="m3"></div></div></div>
-
-<div id="t_q" class="hid"><div class="card"><h3>Import questions</h3>
+<div id="t_q"><div class="card"><h3>Import questions</h3>
 <p class="muted">Paste rows from Excel or Google Sheets (or CSV). Columns in this order: question, a, b, c, d, correct, explanation, year, topic (topic is optional and must match a topic name in that subject). The first row can be the headings. <b>correct</b> is A, B, C or D. If one row has a problem, nothing is imported.</p>
 <div class="field"><label>Subject</label><select id="qs"></select></div>
 <div class="field"><label>Questions</label><textarea id="qt" placeholder="question,a,b,c,d,correct,explanation,year&#10;What is 2+2?,3,4,5,6,B,Two plus two is four,2019"></textarea></div>
 <button class="btn hi" id="imp">Import questions</button><div id="m4"></div></div></div>
 
-<div id="t_t" class="hid"><div class="card"><h3>New task</h3>
+<div id="t_t" class="hid"><div class="card" data-label="To review"><h3>Waiting for review</h3><div id="subs" class="muted">Loading...</div></div><div class="card" data-label="Payments"><h3>Recent payments</h3><div id="pays" class="muted">Loading...</div></div>
+<div class="card" data-label="Live tasks"><h3>Your tasks</h3><div id="tlist" class="muted">Loading...</div></div>
+<div class="card" data-label="New task"><h3>New task</h3>
 <div class="grid"><div class="field"><label>Title</label><input id="kt" placeholder="Post our flyer on your WhatsApp status"></div>
 <div class="field"><label>Platform</label><select id="kp"><option>WhatsApp status</option><option>Facebook</option><option>X (Twitter)</option><option>Instagram</option><option>Other</option></select></div></div>
 <div class="field"><label>Instructions (say what proof to send, and which contact to save)</label><textarea id="ki" style="min-height:90px"></textarea></div>
 <div class="field"><label>Image students post (optional)</label><input type="file" id="kf" accept="image/*"></div><div class="field"><label>Caption students copy (optional)</label><textarea id="kc" style="min-height:70px"></textarea></div><div class="field"><label>Link (optional, starts with https://)</label><input id="kl" placeholder="https://"></div><div class="grid"><div class="field"><label>Reward (free days)</label><input id="kr" type="number" value="3" min="1"></div>
 <div class="field"><label>Times each student can do it</label><input id="km" type="number" value="1" min="1"></div></div>
-<button class="btn" id="addK">Publish task</button><div id="m5"></div></div>
-<div class="card"><h3>Your tasks</h3><div id="tlist" class="muted">Loading...</div></div>
-<div class="card"><h3>Waiting for review</h3><div id="subs" class="muted">Loading...</div></div>
-<div class="card"><h3>Recent payments</h3><div id="pays" class="muted">Loading...</div></div></div>
+<button class="btn" id="addK">Publish task</button><div id="m5"></div></div></div>
 
 <div id="t_s" class="hid">
-<div class="card"><h3>App switches</h3>
+<div class="card" data-label="Switches"><h3>App switches</h3>
 <div class="grid"><div class="field"><label>Students can register more than one course</label><select id="sw_multi"><option value="false">Off (one course only)</option><option value="true">On</option></select></div>
 <div class="field"><label>Subscriptions and prices</label><select id="sw_pay"><option value="false">Closed (free launch, no prices shown)</option><option value="true">Open</option></select></div>
 <div class="field"><label>New student bonus (free days)</label><input id="sw_bonus" type="number" min="0"></div>
@@ -66,19 +54,18 @@ input,select,textarea,button{font:inherit}input,select,textarea{width:100%;paddi
 <div class="field"><label>Max rewarded referrals per student, per 30 days</label><input id="sw_cap" type="number" min="0"></div></div>
 <button class="btn" id="saveSw">Save switches</button><div id="m6"></div></div>
 
-<div class="card"><h3>Free events</h3><p class="muted">Choose what is free, for whom, and for how long. Students must still pick a course.</p>
+<div class="card" data-label="Free events"><h3>Free events</h3><p class="muted">Choose what is free, for whom, and for how long. Students must still pick a course.</p>
 <div class="grid"><div class="field"><label>Name</label><input id="fe_n" placeholder="Launch week"></div><div class="field"><label>Course</label><select id="fe_c"></select></div>
 <div class="field"><label>Starts</label><input id="fe_s" type="datetime-local"></div><div class="field"><label>Ends</label><input id="fe_e" type="datetime-local"></div></div>
 <div class="field"><label>What is free</label><div id="fe_f"></div></div><button class="btn" id="addFe">Start free event</button><div id="m7"></div><div id="fe_list" style="margin-top:12px"></div></div>
 
-<div class="card"><h3>Code generator</h3><p class="muted">Make one shared code (leave how many at 1 and type your own code) or many single-use codes.</p>
+<div class="card" data-label="Redeem codes"><h3>Code generator</h3><p class="muted">Make one shared code (leave how many at 1 and type your own code) or many single-use codes.</p>
 <div class="grid"><div class="field"><label>Your own code (optional)</label><input id="pc_x" placeholder="FREEMONTH"></div><div class="field"><label>Or prefix for random codes</label><input id="pc_p" placeholder="JAMB"></div>
 <div class="field"><label>How many random codes</label><input id="pc_n" type="number" value="1" min="1" max="200"></div><div class="field"><label>Free days each code gives</label><input id="pc_d" type="number" value="30" min="1"></div>
 <div class="field"><label>Applies to</label><select id="pc_c"></select></div><div class="field"><label>People who can claim each code (empty = unlimited)</label><input id="pc_m" type="number" min="1" value="1"></div>
 <div class="field"><label>Expires (optional)</label><input id="pc_e" type="datetime-local"></div><div class="field"><label>Note for yourself</label><input id="pc_o"></div></div>
 <button class="btn hi" id="genC">Generate</button><div id="m8"></div><textarea id="pc_out" readonly class="hid" style="min-height:90px;margin-top:10px"></textarea><div id="pc_list" style="margin-top:12px"></div></div>
-
-<div class="card"><h3>Courses: prices and visibility</h3><div id="cr_list"></div><div id="m9"></div></div></div>
+</div>
 </section></div>
 <script>
 (()=>{
@@ -87,7 +74,7 @@ const db=window.supabase.createClient("https://hsjaopfkyltvjpsxhdii.supabase.co"
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const msg=(id,t,k="")=>{$(id).innerHTML=t?`<div class="note ${k}">${esc(t)}</div>`:""};
 let courses=[],subjects=[];
-document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-t]").forEach(x=>x.classList.toggle("on",x===b));["c","q","t","s"].forEach(k=>$("t_"+k).classList.toggle("hid",b.dataset.t!==k));if(b.dataset.t==="t")loadT();if(b.dataset.t==="s")loadS()});
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-t]").forEach(x=>x.classList.toggle("on",x===b));["q","t","s"].forEach(k=>$("t_"+k).classList.toggle("hid",b.dataset.t!==k));if(b.dataset.t==="t")loadT();if(b.dataset.t==="s")loadS()});
 const FE=["lessons","classes","exams","jamb_mock"],FL={lessons:"Lessons",classes:"Classes",exams:"One-subject tests",jamb_mock:"JAMB mock"};
 const iso=v=>v?new Date(v).toISOString():null,fmt=v=>new Date(v).toLocaleString();
 async function loadS(){const [st,cr,fe,pc]=await Promise.all([db.from("settings").select("*"),db.from("courses").select("*").order("sort_order"),db.from("free_events").select("*").order("id",{ascending:false}).limit(20),db.from("promo_codes").select("*,promo_claims(count)").order("id",{ascending:false}).limit(30)]);
@@ -97,7 +84,7 @@ async function loadS(){const [st,cr,fe,pc]=await Promise.all([db.from("settings"
  if(!$("fe_f").children.length)$("fe_f").innerHTML=FE.map(f=>`<label class="chk"><input type="checkbox" value="${f}" checked>${FL[f]}</label>`).join("");
  $("fe_list").innerHTML=(fe.data||[]).map(x=>`<div class="chk"><span style="flex:1"><b>${esc(x.name)}</b><div class="muted">${esc(fmt(x.starts_at))} to ${esc(fmt(x.ends_at))}. ${x.features.map(f=>FL[f]).join(", ")}</div></span><button class="btn ${x.is_active?"":"hi"}" data-fe="${x.id}" data-on="${x.is_active?0:1}">${x.is_active?"Turn off":"Turn on"}</button><button class="btn" data-fd="${x.id}">Delete</button></div>`).join("")||'<p class="muted">No free events yet.</p>';
  $("pc_list").innerHTML=(pc.data||[]).map(x=>`<div class="chk"><span style="flex:1"><b>${esc(x.code)}</b> <span class="muted">${x.days} days. ${x.promo_claims?.[0]?.count||0} of ${x.max_claims??"unlimited"} used${x.expires_at?". Expires "+esc(fmt(x.expires_at)):""}</span><div class="muted">${esc(x.note||"")}</div></span><button class="btn ${x.is_active?"":"hi"}" data-cd="${x.id}" data-on="${x.is_active?0:1}">${x.is_active?"Turn off":"Turn on"}</button></div>`).join("");
- $("cr_list").innerHTML=(cr.data||[]).map(x=>`<div class="chk"><span style="flex:1">${esc(x.name)}</span><input type="number" min="0" style="width:120px;height:auto" data-pr="${x.id}" value="${x.monthly_price}"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-pb="${x.id}" ${x.is_published?"checked":""}>Published</label><button class="btn" data-sc="${x.id}">Save</button></div>`).join("")}
+}
 $("saveSw").onclick=async()=>{const rows=[["allow_multi_course","sw_multi"],["payments_enabled","sw_pay"],["signup_bonus_days","sw_bonus"],["referral_reward_days","sw_ref"],["referral_monthly_cap","sw_cap"]].map(([key,id])=>({key,value:String($(id).value||0)}));
  const {error}=await db.from("settings").upsert(rows,{onConflict:"key"});msg("m6",error?error.message:"Switches saved.",error?"err":"ok")};
 $("addFe").onclick=async()=>{const f=[...document.querySelectorAll("#fe_f input:checked")].map(i=>i.value);if(!$("fe_n").value.trim()||!$("fe_e").value||!f.length)return msg("m7","Enter a name, an end time, and tick at least one thing that is free.","err");
@@ -109,7 +96,6 @@ $("t_s").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const
  if(d.fe)r=await db.from("free_events").update({is_active:d.on==="1"}).eq("id",+d.fe);
  else if(d.fd){if(!confirm("Delete this free event?"))return;r=await db.from("free_events").delete().eq("id",+d.fd)}
  else if(d.cd)r=await db.from("promo_codes").update({is_active:d.on==="1"}).eq("id",+d.cd);
- else if(d.sc){r=await db.from("courses").update({monthly_price:+document.querySelector(`[data-pr="${d.sc}"]`).value||0,is_published:document.querySelector(`[data-pb="${d.sc}"]`).checked}).eq("id",+d.sc);msg("m9",r.error?r.error.message:"Course saved.",r.error?"err":"ok");return}
  else return;if(r.error)alert(r.error.message);loadS()};
 $("addK").onclick=async()=>{const r={title:$("kt").value.trim(),platform:$("kp").value,instructions:$("ki").value.trim(),caption:$("kc").value.trim()||null,link_url:$("kl").value.trim()||null,reward_days:+$("kr").value||3,max_per_student:+$("km").value||1};
  if(!r.title)return msg("m5","Enter a task title.","err");if(r.link_url&&!/^https:\/\//i.test(r.link_url))return msg("m5","The link must start with https://","err");
@@ -139,21 +125,7 @@ async function staff(u){const {data}=await db.from("profiles").select("role").eq
  $("login").classList.add("hid");$("main").classList.remove("hid");await load();const hh={"#tasks":"t","#promos":"s","#questions":"q"}[location.hash];if(hh)document.querySelector('[data-t="'+hh+'"]').click()}
 $("go").onclick=async()=>{const {data,error}=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});if(error){$("lm").textContent=error.message;$("lm").className="note err";return}staff(data.user)};
 async function load(){const [c,s]=await Promise.all([db.from("courses").select("*").order("sort_order"),db.from("subjects").select("id,name").order("sort_order")]);
- courses=c.data||[];subjects=s.data||[];const o=courses.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");$("ac").innerHTML=o;$("gc").innerHTML=o;
- $("qs").innerHTML=subjects.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");showSubs()}
-async function showSubs(){const id=+$("ac").value;if(!id){$("sj").innerHTML='<p class="muted">Create a course first.</p>';return}
- const {data}=await db.from("course_subjects").select("subject_id").eq("course_id",id);const on=new Set((data||[]).map(x=>x.subject_id));
- $("sj").innerHTML=subjects.map(s=>`<label class="chk"><input type="checkbox" value="${s.id}" ${on.has(s.id)?"checked":""}>${esc(s.name)}</label>`).join("")}
-$("ac").onchange=showSubs;
-$("addC").onclick=async()=>{const r={name:$("cn").value.trim(),slug:$("cslug").value.trim(),monthly_price:+$("cp").value||0,description:$("cd").value.trim()};
- if(!r.name||!r.slug)return msg("m1","Enter a name and slug.","err");const {error}=await db.from("courses").insert(r);if(error)return msg("m1",error.message,"err");msg("m1","Course saved.","ok");await load()};
-$("saveS").onclick=async()=>{const id=+$("ac").value,ids=[...document.querySelectorAll("#sj input:checked")].map(i=>+i.value);
- let e=(await db.from("course_subjects").delete().eq("course_id",id)).error;if(!e&&ids.length)e=(await db.from("course_subjects").insert(ids.map(s=>({course_id:id,subject_id:s})))).error;
- msg("m2",e?e.message:"Subjects saved for this course.",e?"err":"ok")};
-$("grant").onclick=async()=>{const em=$("ge").value.trim().toLowerCase();const {data:p}=await db.from("profiles").select("id").ilike("email",em).maybeSingle();
- if(!p)return msg("m3","No student found with that email.","err");
- const {data,error}=await db.rpc("admin_grant_days",{p_student:p.id,p_course:+$("gc").value,p_days:+$("gd").value||30});
- msg("m3",error?error.message:"Access now runs until "+new Date(data).toLocaleDateString()+".",error?"err":"ok")};
+ courses=c.data||[];subjects=s.data||[];const o=courses.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join(""); $("qs").innerHTML=subjects.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");}
 function csv(t){const d=(t.split("\n")[0]||"").includes("\t")?"\t":",";const rows=[];let r=[],f="",q=false;
  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
  else if(c=='"')q=true;else if(c==d){r.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;r.push(f);f="";if(r.some(x=>x.trim()))rows.push(r);r=[]}else f+=c}
@@ -166,5 +138,12 @@ $("imp").onclick=async()=>{let rows=csv($("qt").value);if(!rows.length)return ms
  if(error){$("imp").disabled=false;return msg("m4",`${n} imported before an error: ${error.message}`,"err")}n+=data}
  $("imp").disabled=false;msg("m4",`${n} questions imported and published.`,"ok");$("qt").value=""};
 db.auth.getSession().then(({data})=>{if(data.session)staff(data.session.user)});
+
+/* split long pages into sub-tabs */
+function subtabs(id){const box=$(id),cards=[...box.children].filter(c=>c.classList.contains("card")&&c.dataset.label);if(cards.length<2)return;
+ const bar=document.createElement("div");bar.className="seg";bar.innerHTML=cards.map((c,i)=>`<button data-i="${i}" class="${i?"":"on"}">${c.dataset.label}</button>`).join("");
+ const show=i=>{cards.forEach((c,j)=>c.classList.toggle("hid",j!==i));bar.querySelectorAll("button").forEach((b,j)=>b.classList.toggle("on",j===i))};
+ bar.onclick=e=>{const b=e.target.closest("button");if(b)show(+b.dataset.i)};box.insertBefore(bar,box.firstChild);show(0)}
+subtabs("t_s");subtabs("t_t");
 })();
 </script></body></html>

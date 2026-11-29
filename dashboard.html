@@ -9,60 +9,46 @@
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>')</script>
 <script>window.supabase||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2.45.4/umd/supabase.min.js"><\/script>')</script>
 <link rel="icon" href="icon-192.png"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#2a0f6b;--hi:#f6b400;--line:#e2daf5;--mut:#655a86;--ok:#0f9d6b;--bad:#e5484d}
-*{box-sizing:border-box}body{margin:0;background:#f6f3fd;color:#16213f;font:15px/1.5 Figtree,system-ui,sans-serif}
-h2,h3,.br{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0}
-input,select,textarea,button{font:inherit}input,select,textarea{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;background:#fff}textarea{min-height:80px}
-button{cursor:pointer;border:0}:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
-.btn{background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;font-weight:700}.btn.hi{background:var(--hi);color:var(--ink)}.btn.sec{background:#ebe5fa;color:var(--ink)}.btn:disabled{opacity:.5}
-.hid{display:none!important}.muted{color:var(--mut);font-size:13px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-.field{margin:10px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
-.note{padding:10px 12px;border-radius:10px;background:#f1ecfd;margin:10px 0;font-size:14px}.err{background:#fde8e8;color:#8f1d22}.ok{background:#dff5ec;color:#08704c}
-.tag{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;background:#ebe5fa;color:var(--ink)}.tag.g{background:#dff5ec;color:#08704c}.tag.r{background:#fde8e8;color:#a3262b}
-#app{min-height:100vh}.top{background:linear-gradient(90deg,#2a0f6b,#4b1fb0);border-bottom:3px solid var(--hi);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
-.top .br{font-size:18px}.top button{background:#ffffff1f;color:#fff;border-radius:20px;padding:6px 12px;font-size:13px}
-#nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;overflow-x:auto;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
-#nav button{flex:0 0 auto;min-width:68px;background:none;color:var(--mut);font-size:11px;display:grid;justify-items:center;gap:1px;padding:4px 8px;border-radius:12px}#nav button i{font-style:normal;font-size:20px}#nav .on{color:var(--ink);font-weight:800;background:#f1ecfd}
-#view{padding:16px 14px 100px;max-width:960px;margin:auto}#view.full{padding:0 0 70px;max-width:none}
-iframe{width:100%;height:calc(100vh - 118px);border:0;display:block;background:#f6f3fd}
-@media(min-width:900px){#nav{top:52px;bottom:0;right:auto;width:210px;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:12px 8px}#nav button{grid-auto-flow:column;justify-content:start;gap:10px;font-size:15px;padding:10px 12px;min-width:0}
- #view,#view.full{margin-left:210px;max-width:none}#view:not(.full){padding:20px 28px}iframe{height:calc(100vh - 56px)}}
-.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}.stat b{display:block;font:800 28px 'Bricolage Grotesque'}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:14px}.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left}.tile span{font-size:26px}.tile b{display:block;font:800 16px 'Bricolage Grotesque'}
-.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:150px}.item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 13px;margin-bottom:8px}
-.chk{display:flex;gap:9px;align-items:center;padding:8px 11px;border:1.5px solid var(--line);border-radius:10px;margin:6px 0;background:#fff}.chk input{width:18px;height:18px;flex:none}
-.cat{margin:18px 0 8px;font:800 15px 'Bricolage Grotesque';color:var(--mut)}
-</style></head><body>
+<link rel="stylesheet" href="ui.css"><style>#login{min-height:100vh;display:grid;place-items:center}#login .card{max-width:420px;width:100%;box-shadow:var(--sh2)}</style></head><body>
 <section id="login" style="max-width:420px;margin:60px auto;padding:0 16px"><div class="card"><img src="icon-192.png" alt="Qorevia" style="width:84px;border-radius:18px;display:block;margin:0 auto 8px"><h2>Qorevia Staff Dashboard</h2><p class="muted">Sign in once. Everything you are allowed to manage opens from here.</p><p class="muted" style="font-size:11px">Version 18</p>
 <div class="field"><label>Email</label><input id="em" type="email" autocomplete="email"></div><div class="field"><label>Password</label><input id="pw" type="password" autocomplete="current-password"></div>
 <button class="btn w" id="go" style="width:100%">Sign in</button><div id="lm"></div></div></section>
-<div id="app" class="hid"><div class="top"><span class="br" id="ttl">Dashboard</span><span><span id="who" class="muted" style="color:#d9ccf7;margin-right:8px"></span><button id="out">Sign out</button></span></div>
-<nav id="nav"></nav><main id="view"></main></div>
+<div id="app" class="hid"><aside class="side"><div class="brand"><img src="icon-192.png" alt=""><div><b>Qorevia</b><small>JAMB Prep &middot; Staff</small></div></div><nav id="nav"></nav></aside>
+<div class="mainwrap"><header class="top"><span class="br" id="ttl">Dashboard</span><span class="who"><span id="who" class="muted" style="color:inherit;opacity:.85"></span><span class="av" id="avt"></span><button class="so" id="out">Sign out</button></span></header>
+<main id="view"></main></div><nav class="mob" id="mob"></nav></div><div class="toasts" id="toasts"></div>
 <script>
 (()=>{
 if(!window.supabase){document.body.insertAdjacentHTML('afterbegin','<div style="padding:14px;background:#fde8e8;color:#8f1d22;font:15px sans-serif">The app could not load. Check your internet connection or turn off data saver, then reload this page.</div>');return}
 const db=window.supabase.createClient("https://hsjaopfkyltvjpsxhdii.supabase.co","sb_publishable_UXN0budPmcKVEIcUKepfqA___bLRhpK");
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const msg=(id,t,k="")=>{const e=$(id);if(e)e.innerHTML=t?`<div class="note ${k}">${esc(t)}</div>`:""};
+const msg=(id,t,k="")=>{const e=$(id);if(id==="lm"){if(e)e.innerHTML=t?`<div class="note ${k}">${esc(t)}</div>`:"";return}if(e)e.innerHTML="";if(t)toast(t,k)};
+function toast(t,k=""){const h=document.createElement("div");h.className="toast "+k;h.textContent=t;$("toasts").appendChild(h);setTimeout(()=>h.remove(),k==="err"?5200:2800)}
+function modal(o){const ov=document.createElement("div");ov.className="ov";ov.innerHTML=`<div class="mdl" role="dialog" aria-modal="true"><header><h3>${esc(o.title)}</h3><button aria-label="Close">&times;</button></header><div class="bd">${o.body}</div>${o.foot?`<footer>${o.foot}</footer>`:""}</div>`;
+ const close=()=>{ov.remove();document.removeEventListener("keydown",esc_)};const esc_=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",esc_);
+ ov.addEventListener("click",e=>{if(e.target===ov||e.target.closest("header button"))close()});document.body.appendChild(ov);ov.close=close;return ov}
+const IC={home:"M3 11l9-8 9 8M5 10v10h14V10",teaching:"M22 10L12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5",content:"M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5v14zM20 17v4H6.5A2.5 2.5 0 014 18.5",studio:"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",classes:"M15 10l5-3v10l-5-3M3 6h12v12H3z",courses:"M3 6h18v12H3zM3 10h18M7 15h3",promos:"M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z",notify:"M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0",tasks:"M22 11.1V12a10 10 0 11-5.9-9.1M22 4L12 14l-3-3",team:"M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8",payroll:"M20 7H5a2 2 0 010-4h13v4M3 5v14a2 2 0 002 2h15V7M16 14h2",me:"M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8"};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]||IC.home}"/></svg>`;
 let me,prof,view="";
 const can=p=>prof.role==="admin"||(prof.role==="teacher"&&(prof.permissions||[]).includes(p));
-const NAV=[["home","🏠","Home",()=>true],["teaching","🎓","Teaching",()=>true],["content","📚","Content",()=>true],["studio","✨","Studio",()=>true],["classes","🎥","Classes",()=>true],["courses","💳","Courses",()=>can("courses")],["promos","🎁","Promos",()=>can("promos")],["notify","🔔","Notify",()=>can("notify")],["tasks","✅","Tasks",()=>can("tasks")||can("payments")],["team","👥","Team",()=>can("staff")],["payroll","💰","Payroll",()=>can("payments")],["me","👤","Me",()=>true]];
+const NAV=[["home","","Home",()=>true,"Overview"],["teaching","","Teaching",()=>true,"Teach"],["classes","","Classes",()=>true,"Teach"],["content","","Content",()=>true,"Teach"],["studio","","Studio",()=>true,"Teach"],["courses","","Courses & prices",()=>can("courses"),"Business"],["promos","","Free days & codes",()=>can("promos"),"Business"],["tasks","","Tasks & payments",()=>can("tasks")||can("payments"),"Business"],["payroll","","Payroll",()=>can("payments"),"Business"],["notify","","Notifications",()=>can("notify"),"Engage"],["team","","Team & roles",()=>can("staff"),"Admin"],["me","","My account",()=>true,"Admin"]];
+const MOBP=["home","content","classes","courses"];
+function drawNav(){const l=NAV.filter(n=>n[3]());let h="",g="";l.forEach(n=>{if(n[4]!==g){g=n[4];h+=`<div class="grp">${g}</div>`}h+=`<button data-v="${n[0]}">${svg(n[0])}<span>${n[2]}</span></button>`});$("nav").innerHTML=h;
+ const pm=l.filter(n=>MOBP.includes(n[0])),more=l.filter(n=>!MOBP.includes(n[0]));$("mob").innerHTML=pm.map(n=>`<button data-v="${n[0]}">${svg(n[0])}<span>${n[2].split(" ")[0]}</span></button>`).join("")+(more.length?`<button id="moreb"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span></button>`:"");
+ if($("moreb"))$("moreb").onclick=()=>{const m=modal({title:"All sections",body:`<div class="sheet">${more.map(n=>`<button data-v="${n[0]}">${svg(n[0])}${n[2]}</button>`).join("")}</div>`});m.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b){m.close();go(b.dataset.v)}})}}
 let curMod=null;const MODS={content:"content",classes:"classes",studio:"studio"};
 const FRAMES={content:"admin.html?embed=1",classes:"teach.html?embed=1",promos:"admin-exams.html?embed=1#promos",tasks:"admin-exams.html?embed=1#tasks"};
 async function enter(u){me=u;const {data}=await db.from("profiles").select("*").eq("id",u.id).maybeSingle();
  if(!data||!["admin","teacher"].includes(data.role)){await db.auth.signOut();return msg("lm","This account does not have staff access. Ask an admin to give you a role.","err")}
- prof=data;$("login").classList.add("hid");$("app").classList.remove("hid");$("who").textContent=(prof.full_name||"")+" ("+prof.role+")";
- $("nav").innerHTML=NAV.filter(n=>n[3]()).map(n=>`<button data-v="${n[0]}"><i>${n[1]}</i>${n[2]}</button>`).join("");
+ prof=data;$("login").classList.add("hid");$("app").classList.remove("hid");$("who").textContent=prof.role==="admin"?"Admin":"Teacher";$("avt").textContent=((prof.full_name||prof.email||"Q")[0]||"Q").toUpperCase();drawNav();
  flushErrors();go(location.hash.slice(1)||"home")}
 $("go").onclick=async()=>{const {data,error}=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});if(error)return msg("lm",error.message,"err");enter(data.user)};
 $("out").onclick=async()=>{await db.auth.signOut();location.reload()};
 window.dashGo=v=>go(v);
-$("nav").onclick=e=>{const b=e.target.closest("[data-v]");if(b)go(b.dataset.v)};
+$("nav").onclick=$("mob").onclick=e=>{const b=e.target.closest("[data-v]");if(b)go(b.dataset.v)};
 function go(v){if(!NAV.some(n=>n[0]===v&&n[3]()))v="home";view=v;history.replaceState(null,"","#"+v);
- document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+ document.querySelectorAll("#nav button,#mob button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0);
  if(curMod){try{curMod.unmount&&curMod.unmount()}catch(e){}curMod=null}
- const n=NAV.find(x=>x[0]===v);$("ttl").textContent=n[2];const el=$("view"),mk=MODS[v]&&window.Mods&&Mods[MODS[v]];
+ const n=NAV.find(x=>x[0]===v);$("ttl").textContent=n[2];document.title="Qorevia - "+n[2];const el=$("view"),mk=MODS[v]&&window.Mods&&Mods[MODS[v]];
  el.classList.toggle("full",!mk&&!!FRAMES[v]);
  if(mk){el.innerHTML='<div class="mod mod-'+MODS[v]+'">'+mk.html+'</div>';curMod=mk.mount(db,me);return}
  if(FRAMES[v]){el.innerHTML=`<iframe src="${FRAMES[v]}" title="${n[2]}"></iframe>`;return}
@@ -73,18 +59,56 @@ async function home(){const cnt=(t,f)=>f(db.from(t).select("id",{count:"exact",h
  if(any){const [a,b,c,d]=await Promise.all([cnt("profiles",q=>q.eq("role","student")),cnt("student_courses",q=>q.gt("access_until",new Date().toISOString())),cnt("class_sessions",q=>q.eq("is_live",true)),can("tasks")?cnt("task_submissions",q=>q.eq("status","pending")):Promise.resolve("-")]);
   let rev="-";if(can("payments")){const {data}=await db.from("payments").select("amount_kobo").eq("status","success").limit(2000);rev="₦"+Math.round((data||[]).reduce((x,y)=>x+Number(y.amount_kobo),0)/100).toLocaleString()}
   s=`<div class="stats"><div class="stat"><b>${a}</b><span class="muted">Students</span></div><div class="stat"><b>${b}</b><span class="muted">Active courses</span></div><div class="stat"><b>${c}</b><span class="muted">Live classes now</span></div>${can("tasks")?`<div class="stat"><b>${d}</b><span class="muted">Tasks to review</span></div>`:""}${can("payments")?`<div class="stat"><b>${rev}</b><span class="muted">Payments received</span></div>`:""}</div>`}
- $("view").innerHTML=`<h2 style="margin-bottom:6px">Welcome, ${esc((prof.full_name||"").split(" ")[0]||"there")}</h2><p class="muted">${prof.role==="admin"?"You have full access.":"You can open the sections below."}</p>${s}<div class="tiles">${NAV.filter(n=>n[0]!=="home"&&n[3]()).map(n=>`<button class="tile" data-v="${n[0]}"><span>${n[1]}</span><b>${n[2]}</b></button>`).join("")}</div>`}
+ const hr=new Date().getHours(),gr=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening",fn=(prof.full_name||"").split(" ")[0]||"there",sub={teaching:"Your profile and earnings",classes:"Live classes and chat",content:"Subjects, topics, lessons",studio:"Make questions with AI",courses:"Prices and subjects",promos:"Free events and codes",tasks:"Reviews and payments",payroll:"Teacher pay",notify:"Message students",team:"Staff and access",me:"Profile and reports"};
+ let grp="",tl="";NAV.filter(n=>n[0]!=="home"&&n[3]()).forEach(n=>{if(n[4]!==grp){if(grp)tl+="</div>";grp=n[4];tl+=`<div class="cat">${grp}</div><div class="qgrid">`}tl+=`<button class="tile" data-v="${n[0]}"><span class="ib">${svg(n[0])}</span><b>${n[2]}</b><small>${sub[n[0]]||""}</small></button>`});tl+="</div>";
+ $("view").innerHTML=`<div class="page-head"><div><h2>${gr}, ${esc(fn)}</h2><p>${prof.role==="admin"?"You have full access to the academy.":"Here is everything you can manage."}</p></div></div>${s}${tl}`}
 $("view").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)go(b.dataset.v)});
-/* courses: you only set the price and whether it is offered */
-let cs=[];
-async function courses(){const {data,error}=await db.from("courses").select("*").order("sort_order");if(error)return $("view").innerHTML=`<div class="note err">${esc(error.message)}</div>`;cs=data||[];
- $("view").innerHTML=`<h2>Courses and prices</h2><p class="muted">Subjects come from each course's JAMB combination automatically. Set the monthly price and choose which courses are offered. A price of 0 means free. Students only see prices once you open subscriptions.</p><div class="field"><input id="cq" placeholder="Search courses"></div><div id="cl"></div><div id="cm"></div>`;
- $("cq").oninput=drawCourses;drawCourses()}
-function drawCourses(){const q=($("cq")?.value||"").toLowerCase(),by={};cs.filter(c=>!q||c.name.toLowerCase().includes(q)).forEach(c=>(by[c.category||"Other"]??=[]).push(c));
- $("cl").innerHTML=Object.entries(by).map(([k,l])=>`<div class="cat">${esc(k)}</div>`+l.map(c=>`<div class="item row"><span class="grow"><b>${esc(c.name)}</b><div class="muted">${esc(c.description||"")}</div></span><span style="width:130px"><input type="number" min="0" data-pr="${c.id}" value="${c.monthly_price}" aria-label="Monthly price in naira"></span><label class="row" style="gap:6px"><input type="checkbox" data-pb="${c.id}" ${c.is_published?"checked":""} style="width:18px;height:18px">Offered</label><button class="btn" data-sc="${c.id}">Save</button></div>`).join("")).join("")||'<p class="muted">No courses match.</p>'}
-$("view").addEventListener("click",async e=>{const b=e.target.closest("[data-sc]");if(!b)return;const id=+b.dataset.sc;b.disabled=true;
- const r=await db.from("courses").update({monthly_price:+document.querySelector(`[data-pr="${id}"]`).value||0,is_published:document.querySelector(`[data-pb="${id}"]`).checked}).eq("id",id);
- b.disabled=false;msg("cm",r.error?r.error.message:"Saved.",r.error?"err":"ok");if(!r.error){const c=cs.find(x=>x.id===id);c.monthly_price=+document.querySelector(`[data-pr="${id}"]`).value||0;c.is_published=document.querySelector(`[data-pb="${id}"]`).checked}});
+/* courses and prices: one place for prices, visibility, subjects, new courses and manual access */
+let cs=[],csub=[],cst={q:"",cat:"All",f:"all",n:12};
+const slug=t=>String(t).toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+async function courses(){const [c,sj]=await Promise.all([db.from("courses").select("*").order("sort_order"),db.from("subjects").select("id,name").order("sort_order")]);
+ if(c.error)return $("view").innerHTML=`<div class="note err">${esc(c.error.message)}</div>`;cs=c.data||[];csub=sj.data||[];cst={q:"",cat:"All",f:"all",n:12};
+ $("view").innerHTML=`<div class="page-head"><div><h2>Courses &amp; prices</h2><p>Set what each course costs and whether students can choose it. A price of 0 means free.</p></div><div class="acts"><button class="btn sec" id="c_grant">Give access days</button><button class="btn hi" id="c_new">+ New course</button></div></div>
+ <div class="kpis" id="c_k"></div><div class="toolbar"><input class="search" id="cq" placeholder="Search courses" aria-label="Search courses"><div class="seg" id="c_f" style="margin:0"><button data-f="all" class="on">All</button><button data-f="on">Offered</button><button data-f="off">Hidden</button></div></div>
+ <div class="chips2" id="c_cats"></div><div class="cgrid" id="cl"></div><div class="row" style="justify-content:center;margin-top:18px"><button class="btn ghost hid" id="c_more">Show more</button></div>`;
+ $("cq").oninput=e=>{cst.q=e.target.value.toLowerCase();cst.n=12;drawCourses()};
+ $("c_f").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;cst.f=b.dataset.f;cst.n=12;document.querySelectorAll("#c_f button").forEach(x=>x.classList.toggle("on",x===b));drawCourses()};
+ $("c_cats").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;cst.cat=b.dataset.c;cst.n=12;drawCourses()};
+ $("c_more").onclick=()=>{cst.n+=12;drawCourses()};$("c_new").onclick=newCourse;$("c_grant").onclick=grantAccess;
+ $("cl").oninput=e=>{const i=e.target.closest("[data-pr]");if(i)document.querySelector(`[data-sc="${i.dataset.pr}"]`).disabled=false};
+ $("cl").onchange=async e=>{const t=e.target.closest("[data-pb]");if(!t)return;const id=+t.dataset.pb,{error}=await db.from("courses").update({is_published:t.checked}).eq("id",id);
+  if(error){t.checked=!t.checked;return toast(error.message,"err")}cs.find(x=>x.id===id).is_published=t.checked;t.closest(".ccard").classList.toggle("off",!t.checked);toast(t.checked?"Course is now offered":"Course hidden from students","ok");drawKpis()};
+ $("cl").onclick=async e=>{const b=e.target.closest("[data-sc],[data-sb]");if(!b)return;if(b.dataset.sb)return courseSubjects(+b.dataset.sb);
+  const id=+b.dataset.sc,v=Math.max(0,+document.querySelector(`[data-pr="${id}"]`).value||0);b.disabled=true;const {error}=await db.from("courses").update({monthly_price:v}).eq("id",id);
+  if(error){b.disabled=false;return toast(error.message,"err")}cs.find(x=>x.id===id).monthly_price=v;toast("Price saved","ok");drawKpis()};
+ drawCourses()}
+function drawKpis(){const on=cs.filter(c=>c.is_published),paid=cs.filter(c=>+c.monthly_price>0),avg=paid.length?Math.round(paid.reduce((a,c)=>a+ +c.monthly_price,0)/paid.length):0;
+ $("c_k").innerHTML=`<div class="kpi"><b>${cs.length}</b><span>Courses</span></div><div class="kpi"><b>${on.length}</b><span>Offered to students</span></div><div class="kpi"><b>${cs.length-paid.length}</b><span>Free</span></div><div class="kpi"><b>₦${avg.toLocaleString()}</b><span>Average paid price</span></div>`}
+function drawCourses(){drawKpis();const cats={};cs.forEach(c=>{const k=c.category||"Other";cats[k]=(cats[k]||0)+1});
+ $("c_cats").innerHTML=[["All",cs.length],...Object.entries(cats)].map(([k,n])=>`<button data-c="${esc(k)}" class="${cst.cat===k?"on":""}">${esc(k)} · ${n}</button>`).join("");
+ const l=cs.filter(c=>(cst.cat==="All"||(c.category||"Other")===cst.cat)&&(cst.f==="all"||(cst.f==="on")===!!c.is_published)&&(!cst.q||c.name.toLowerCase().includes(cst.q)||(c.description||"").toLowerCase().includes(cst.q)));
+ $("cl").innerHTML=l.slice(0,cst.n).map(c=>`<div class="ccard ${c.is_published?"":"off"}"><div class="row" style="justify-content:space-between"><span class="tag">${esc(c.category||"Other")}</span><label class="switch"><input type="checkbox" data-pb="${c.id}" ${c.is_published?"checked":""}><i></i>Offered</label></div>
+  <h3>${esc(c.name)}</h3><div class="desc">${esc(c.description||"No description yet.")}</div>
+  <div class="foot"><div class="pre"><span>₦</span><input type="number" min="0" data-pr="${c.id}" value="${c.monthly_price}" aria-label="Monthly price in naira"></div><div class="row" style="gap:6px"><button class="btn sec sm" data-sb="${c.id}">Subjects</button><button class="btn sm" data-sc="${c.id}" disabled>Save</button></div></div></div>`).join("")||'<div class="empty" style="grid-column:1/-1">No courses match your search.</div>';
+ $("c_more").classList.toggle("hid",l.length<=cst.n);$("c_more").textContent="Show more ("+(l.length-cst.n)+" left)"}
+function newCourse(){const cats=[...new Set(cs.map(c=>c.category).filter(Boolean))];
+ const m=modal({title:"New course",body:`<div class="field"><label>Course name</label><input id="nc_n" placeholder="Medicine and Surgery"></div><div class="field"><label>Short code (link name)</label><input id="nc_s" placeholder="medicine-and-surgery"></div>
+ <div class="grid"><div class="field"><label>Category</label><input id="nc_c" list="nc_cl" placeholder="Medical Sciences"><datalist id="nc_cl">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div><div class="field"><label>Monthly price</label><div class="pre"><span>₦</span><input id="nc_p" type="number" min="0" value="0"></div></div></div>
+ <div class="field"><label>Description</label><textarea id="nc_d" placeholder="Optional"></textarea></div>`,foot:`<button class="btn ghost" data-x>Cancel</button><button class="btn hi" id="nc_go">Save course</button>`});
+ let touched=false;$("nc_s").oninput=()=>touched=true;$("nc_n").oninput=e=>{if(!touched)$("nc_s").value=slug(e.target.value)};m.querySelector("[data-x]").onclick=m.close;
+ $("nc_go").onclick=async()=>{const r={name:$("nc_n").value.trim(),slug:slug($("nc_s").value||$("nc_n").value),monthly_price:+$("nc_p").value||0,description:$("nc_d").value.trim()};const cat=$("nc_c").value.trim();if(cat)r.category=cat;
+  if(!r.name)return toast("Enter the course name","err");$("nc_go").disabled=true;const {error}=await db.from("courses").insert(r);if(error){$("nc_go").disabled=false;return toast(error.message,"err")}m.close();toast("Course added","ok");courses()}}
+async function courseSubjects(id){const c=cs.find(x=>x.id===id),{data}=await db.from("course_subjects").select("subject_id").eq("course_id",id),on=new Set((data||[]).map(x=>x.subject_id));
+ const m=modal({title:c.name,body:`<p class="muted" style="margin:0 0 8px">Choose the subjects students of this course will study.</p><input id="sj_q" placeholder="Search subjects"><div id="sj_l" style="margin-top:8px;max-height:48vh;overflow:auto">${csub.map(s=>`<label class="chk" data-n="${esc(s.name.toLowerCase())}"><input type="checkbox" value="${s.id}" ${on.has(s.id)?"checked":""}>${esc(s.name)}</label>`).join("")||'<div class="empty">No subjects yet.</div>'}</div>`,foot:`<span class="muted" id="sj_n" style="margin-right:auto"></span><button class="btn ghost" data-x>Cancel</button><button class="btn hi" id="sj_go">Save subjects</button>`});
+ const cnt=()=>$("sj_n").textContent=m.querySelectorAll("#sj_l input:checked").length+" selected";cnt();m.querySelector("[data-x]").onclick=m.close;$("sj_l").onchange=cnt;
+ $("sj_q").oninput=e=>m.querySelectorAll("#sj_l .chk").forEach(l=>l.classList.toggle("hid",!l.dataset.n.includes(e.target.value.toLowerCase())));
+ $("sj_go").onclick=async()=>{const ids=[...m.querySelectorAll("#sj_l input:checked")].map(i=>+i.value);$("sj_go").disabled=true;let e=(await db.from("course_subjects").delete().eq("course_id",id)).error;if(!e&&ids.length)e=(await db.from("course_subjects").insert(ids.map(s=>({course_id:id,subject_id:s})))).error;
+  if(e){$("sj_go").disabled=false;return toast(e.message,"err")}m.close();toast("Subjects saved","ok")}}
+function grantAccess(){const m=modal({title:"Give access days",body:`<p class="muted" style="margin:0">Use this to activate a student by hand (for example after a bank transfer). Days are added to any time they have left.</p><div class="field"><label>Student email</label><input id="ga_e" type="email" placeholder="student@email.com"></div>
+ <div class="grid"><div class="field"><label>Course</label><select id="ga_c">${cs.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></div><div class="field"><label>Days</label><input id="ga_d" type="number" value="30" min="1"></div></div>`,foot:`<button class="btn ghost" data-x>Cancel</button><button class="btn hi" id="ga_go">Give access</button>`});
+ m.querySelector("[data-x]").onclick=m.close;$("ga_go").onclick=async()=>{const em=$("ga_e").value.trim().toLowerCase();if(!em)return toast("Enter the student's email","err");$("ga_go").disabled=true;
+  const {data:p}=await db.from("profiles").select("id").ilike("email",em).maybeSingle();if(!p){$("ga_go").disabled=false;return toast("No student found with that email","err")}
+  const {data,error}=await db.rpc("admin_grant_days",{p_student:p.id,p_course:+$("ga_c").value,p_days:+$("ga_d").value||30});if(error){$("ga_go").disabled=false;return toast(error.message,"err")}m.close();toast("Access now runs until "+new Date(data).toLocaleDateString(),"ok")}}
 /* team: roles and access */
 const PERMS=[["courses","Set course prices"],["promos","Free events, codes and settings"],["tasks","Review student tasks"],["payments","See payments"],["staff","Manage the team"],["notify","Send notifications to students"]];
 async function team(){const {data,error}=await db.rpc("list_staff");if(error)return $("view").innerHTML=`<div class="note err">${esc(error.message)}</div>`;
