@@ -24,6 +24,8 @@ mount: function (db, user) {
     var txt = await res.text(), j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
     if (res.status === 404) throw new Error("The AI function is not deployed yet. In Supabase open Edge Functions and create one named ai-content.");
     if (!res.ok) throw new Error((j && (j.error || j.message)) || "The AI request failed (" + res.status + ").");
+    if (j && typeof j === "object" && j.message && !j.lesson && !j.questions && !j.pages)
+      throw new Error("The ai-content function in Supabase is still the sample code (it replied: \"" + String(j.message).slice(0, 60) + "\"). Open Supabase > Edge Functions > ai-content > Code, delete everything, paste the full contents of ai-content-function.ts, and press Deploy.");
     return j;
   }
   function pickLesson(r) {
