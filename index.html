@@ -203,6 +203,7 @@ $("out").onclick=async()=>{await db.auth.signOut();location.reload()};
 async function loadMine(){const {data}=await db.from("student_courses").select("*,courses(name)").eq("student_id",me.id).order("created_at");mine=data||[]}
 async function enter(u){me=u;
  const {data:p}=await db.from("profiles").select("*").eq("id",u.id).maybeSingle();prof=p||{full_name:u.user_metadata?.full_name||"Student"};
+ if(prof.is_suspended){$("app").classList.add("hid");$("auth").classList.remove("hid");try{await db.auth.signOut()}catch(e){}$("auth").innerHTML=`<div class="auth" style="text-align:center"><h2>Account on hold</h2><p class="muted">Your Qorevia account has been paused${prof.suspended_reason?"":"."}. Please contact the academy to get it restored.</p><a class="btn hi" href="javascript:location.reload()">OK</a></div>`;return}
  $("auth").classList.add("hid");$("app").classList.remove("hid");$("av").textContent=(prof.full_name||"S")[0].toUpperCase();
  await loadMine();await loadCfg();refreshBell();clearInterval(window.__bt);window.__bt=setInterval(()=>{refreshBell();flushErrors()},60000);flushErrors();if(!mine.length)return pick();
  const sv=ls.get();if(sv){const {data:d,error}=await db.rpc("get_exam",{p_attempt:Number(sv)});if(!error&&d)return startCbt(d);ls.del()}
@@ -321,8 +322,8 @@ $("rrev").onclick=async e=>{const rp=e.target.closest("[data-rp]");if(rp){const 
 $("rimprove").onclick=()=>go("me");
 $("rhome").onclick=home;
 /* ---- SETTINGS: fill these in ---- */
-const PAYSTACK_PK="pk_live_03dfbc17400911457d7ef1aedd5a18982925b91d";            // your Paystack PUBLIC key (starts pk_)
-const APP_LINK="https://t.me/JA_MB_bot";                                  // e.g. "https://t.me/YourBot/app?startapp=" (leave "" to share the web link)
+const PAYSTACK_PK="pk_test_REPLACE_ME";            // your Paystack PUBLIC key (starts pk_)
+const APP_LINK="";                                  // e.g. "https://t.me/YourBot/app?startapp=" (leave "" to share the web link)
 function getRef(){try{return tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get("ref")||""}catch(e){return ""}}
 /* my courses and payments */
 let pc=[];const PAYSEEN=new Set(),NAIRA=n=>"₦"+Number(n||0).toLocaleString();
