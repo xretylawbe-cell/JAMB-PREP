@@ -68,41 +68,79 @@ async function askAnthropic(system, content, maxTokens) {
   return ((j && j.content) || []).filter((b) => b.type === "text").map((b) => b.text).join("");
 }
 
-async function askGemini(system, content, maxTokens) {
+// Ask Google which models this key can really use (cached while the function stays warm)
+let _models = null;
+async function usableModels() {
+  if (_models) return _models;
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": env("GEMINI_API_KEY") } });
+    const j = await r.json();
+    const all = ((j && j.models) || []).filter((m) => (m.supportedGenerationMethods || []).includes("generateContent")).map((m) => String(m.name).replace(/^models\//, ""));
+    const good = all.filter((n) => /flash/.test(n) && !/(lite|image|tts|live|audio|robotics|embedding|exp|thinking|computer|learnlm)/.test(n));
+    const ver = (n) => parseFloat((n.match(/(\d+(?:\.\d+)?)/) || [0, 0])[1]);
+    good.sort((x, y) => (/preview/.test(x) - /preview/.test(y)) || ver(y) - ver(x));   // stable first, then newest
+    _models = good;
+  } catch (_e) { _models = []; }
+  return _models;
+}
+
+async function geminiOnce(modelName, system, parts, maxTokens, thinkingOff, ms) {
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent";
+  const cfg = { maxOutputTokens: Math.min(maxTokens, 8000), temperature: 0.7, responseMimeType: "application/json" };
+  if (thinkingOff) cfg.thinkingConfig = { thinkingBudget: 0 };
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, {
+      method: "POST", signal: ctl.signal,
+      headers: { "x-goog-api-key": env("GEMINI_API_KEY"), "content-type": "application/json" },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts }], generationConfig: cfg }),
+    });
+    const j = await r.json().catch(() => null);
+    return { status: r.status, ok: r.ok, j };
+  } catch (e) {
+    return { status: e && e.name === "AbortError" ? 408 : 0, ok: false, j: null };
+  } finally { clearTimeout(timer); }
+}
+
+async function askGemini(system, content, maxTokens, trace) {
   const parts = typeof content === "string"
     ? [{ text: content }]
     : content.map((b) => (b.type === "document" ? { inline_data: { mime_type: b.source.media_type, data: b.source.data } } : { text: b.text }));
-  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model()) + ":generateContent";
-  const call = async (thinkingOff) => {
-    const cfg = { maxOutputTokens: Math.min(maxTokens, 8000), temperature: 0.7, responseMimeType: "application/json" };
-    if (thinkingOff) cfg.thinkingConfig = { thinkingBudget: 0 };   // thinking makes calls slow and heavy; we do not need it
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 70000);
-    try {
-      const r = await fetch(url, {
-        method: "POST", signal: ctl.signal,
-        headers: { "x-goog-api-key": env("GEMINI_API_KEY"), "content-type": "application/json" },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts }], generationConfig: cfg }),
-      });
-      const j = await r.json().catch(() => null);
-      return { r, j };
-    } catch (e) {
-      if (e && e.name === "AbortError") throw new Error("The AI took too long to answer. Try again, or ask for fewer questions.");
-      throw new Error("Could not reach the AI service. Try again in a moment.");
-    } finally { clearTimeout(timer); }
-  };
-  let { r, j } = await call(env("AI_THINKING") !== "on");
-  if (!r.ok && r.status === 400 && /thinking/i.test(JSON.stringify(j || {}))) ({ r, j } = await call(false));
-  if (!r.ok) throw new Error(friendly(j, r.status));
-  if (j && j.promptFeedback && j.promptFeedback.blockReason) throw new Error("The AI declined this request. Try different wording.");
-  const text = (((j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []))
-    .filter((p) => !p.thought).map((p) => p.text || "").join("");
-  if (!text.trim()) throw new Error("The AI did not answer. Try again.");
-  return text;
+  const first = model();
+  let queue = [first];
+  const started = Date.now();
+  let last = null, tried = 0;
+  while (queue.length && tried < 4 && Date.now() - started < 100000) {
+    const m = queue.shift(); tried++;
+    let res = await geminiOnce(m, system, parts, maxTokens, env("AI_THINKING") !== "on", 45000);
+    if (!res.ok && res.status === 400 && /thinking/i.test(JSON.stringify(res.j || {}))) res = await geminiOnce(m, system, parts, maxTokens, false, 45000);
+    if (res.ok) {
+      const j = res.j;
+      if (j && j.promptFeedback && j.promptFeedback.blockReason) throw new Error("The AI declined this request. Try different wording.");
+      const text = (((j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []))
+        .filter((p) => !p.thought).map((p) => p.text || "").join("");
+      if (text.trim()) { if (trace) trace.model_used = m; return text; }
+      res = { status: 204, ok: false, j: null };        // empty answer: try another model
+    }
+    if (trace) (trace.tried = trace.tried || []).push(m + ": " + res.status + " " + String((res.j && res.j.error && res.j.error.message) || "").slice(0, 110));
+    last = res;
+    // wrong key or bad request: another model will not help
+    if ([400, 401, 403].includes(res.status)) break;
+    // overloaded, missing, rate-limited, timed out: try a different model
+    if (!queue.length || tried === 1) {
+      const known = await usableModels();
+      queue = known.filter((n) => n !== first && !(trace && (trace.tried || []).some((t) => t.startsWith(n + ":")))).slice(0, 3);
+    }
+  }
+  if (last && last.status === 0) throw new Error("Could not reach the AI service. Try again in a moment.");
+  if (last && last.status === 408) throw new Error("The AI took too long to answer. Try again, or ask for fewer questions.");
+  const detail = last && last.j && last.j.error && last.j.error.message ? " (Google said: " + String(last.j.error.message).slice(0, 140) + ")" : "";
+  throw new Error(friendly(last && last.j, last ? last.status : 0) + detail);
 }
 
-const ask = (system, content, maxTokens) =>
-  provider() === "anthropic" ? askAnthropic(system, content, maxTokens) : askGemini(system, content, maxTokens);
+const ask = (system, content, maxTokens, trace) =>
+  provider() === "anthropic" ? askAnthropic(system, content, maxTokens) : askGemini(system, content, maxTokens, trace);
 
 function pickJson(text) {
   const a = text.indexOf("{"), b = text.lastIndexOf("}");
@@ -228,8 +266,11 @@ async function handler(req) {
     const info = { ok: true, provider: provider(), model: model(), key: hasKey() };
     if (hasKey() && pb.live) {
       const t0 = Date.now();
-      try { await ask("Reply with only this JSON: {\"ok\":true}", "ping", 40); info.ai_ms = Date.now() - t0; }
+      const trace = {};
+      try { await ask("Reply with only this JSON: {\"ok\":true}", "ping", 40, trace); info.ai_ms = Date.now() - t0; }
       catch (e) { info.ai_error = e.message; }
+      info.model_used = trace.model_used || null; info.tried = trace.tried || [];
+      if (info.ai_error) info.available = (await usableModels()).slice(0, 6);
     }
     return json(info);
   }

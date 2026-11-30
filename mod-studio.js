@@ -180,7 +180,7 @@ mount: function (db, user) {
   root.onclick = async function (e) {
     var b = e.target.closest("button"); if (!b) return; var d = b.dataset, r;
     if (d.tab) { tab = d.tab; draft_clear(); return draw(); }
-    if (b.id === "st_ping") { msg("Testing..."); try { var pr = await ai({ mode: "ping", live: true }); msg((pr.key ? "Connected. " : "The function works but has no AI key yet. ") + "Provider: " + pr.provider + ", model: " + pr.model + (pr.ai_ms != null ? ". The AI answered in " + (pr.ai_ms / 1000).toFixed(1) + " seconds." : "") + (pr.ai_error ? " The AI call failed: " + pr.ai_error : ""), pr.key && !pr.ai_error ? "ok" : "err"); } catch (e) { msg(e.message, "err"); } return; }
+    if (b.id === "st_ping") { msg("Testing..."); try { var pr = await ai({ mode: "ping", live: true }); msg((pr.key ? "Connected. " : "The function works but has no AI key yet. ") + "Provider: " + pr.provider + ", model: " + pr.model + (pr.ai_ms != null ? ". The AI answered in " + (pr.ai_ms / 1000).toFixed(1) + " seconds" + (pr.model_used && pr.model_used !== pr.model ? " using " + pr.model_used + " (" + pr.model + " did not work)" : "") + "." : "") + (pr.ai_error ? " The AI call failed: " + pr.ai_error : "") + (pr.tried && pr.tried.length && pr.ai_error ? " Tried: " + pr.tried.join(" | ") : "") + (pr.available && pr.available.length ? " Models your key can use: " + pr.available.join(", ") + "." : ""), pr.key && !pr.ai_error ? "ok" : "err"); } catch (e) { msg(e.message, "err"); } return; }
     if (b.id === "st_go") return generate(); if (b.id === "st_stop") { stopFlag = true; return; }
     if (b.id === "st_ex") return extract(); if (b.id === "st_save") return saveDrafts();
     if (b.id === "st_dl") return draftLesson(); if (b.id === "ls_save") return saveLesson();
