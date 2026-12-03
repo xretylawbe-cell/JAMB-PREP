@@ -128,7 +128,7 @@ mount: function (db, user) {
     var sid = +$("st_sub").value, tv = $("st_top").value, sub = $("st_s").value.trim();
     if (!tv) return msg("Choose a topic first.", "err"); if (!sub) return msg("Type the subtopic to write.", "err");
     var t = topics.filter(function (x) { return x.id === +tv; })[0]; $("st_dl").disabled = true; msg("Writing the lesson...");
-    try { var r = await ai({ mode: "lesson", subject: subName(sid), topic: t.name, subtopic: sub }); lesson = pickLesson(r); lesson.topic_id = t.id; var pk = LES.filter(function (x) { return x.id === +$("st_pick").value; })[0]; lesson.existing_id = pk && pk.title.toLowerCase() === sub.toLowerCase() ? pk.id : null; if (lesson.existing_id) lesson.title = pk.title; msg("Lesson drafted. Read it, fix anything, then save.", "ok"); }
+    try { var pk0 = LES.filter(function (x) { return x.id === +$("st_pick").value; })[0], covers = pk0 ? LES.filter(function (x) { return x.parent_id === pk0.id; }).map(function (x) { return x.title; }) : []; var r = await ai({ mode: "lesson", subject: subName(sid), topic: t.name, subtopic: sub, covers: covers }); lesson = pickLesson(r); lesson.topic_id = t.id; var pk = LES.filter(function (x) { return x.id === +$("st_pick").value; })[0]; lesson.existing_id = pk && pk.title.toLowerCase() === sub.toLowerCase() ? pk.id : null; if (lesson.existing_id) lesson.title = pk.title; msg("Lesson drafted: " + (lesson.pages.length - lesson.pages.filter(function (x) { return x.kind === "quiz"; }).length) + " cards and " + lesson.pages.filter(function (x) { return x.kind === "quiz"; }).length + " questions. " + (lesson.pages.filter(function (x) { return x.kind === "quiz"; }).length < 6 ? "It has fewer than 6 questions, so press Draft again or add some yourself. " : "") + "Read it, fix anything, then save.", lesson.pages.filter(function (x) { return x.kind === "quiz"; }).length < 6 ? "err" : "ok"); }
     catch (e) { lesson = null; msg(e.message, "err"); }
     $("st_dl").disabled = false; drawLesson();
   }
@@ -145,11 +145,11 @@ mount: function (db, user) {
     var pages = [], i, p, o, c;
     for (i = 0; i < lesson.pages.length; i++) {
       p = lesson.pages[i];
-      if (p.kind === "quiz") { o = p.options.filter(Boolean); c = p.correct_index; if (o.length < 2 || !(c >= 0 && c < o.length)) return msg("Question " + (i + 1) + " needs 2 or more options and a valid right answer.", "err"); pages.push({ kind: "quiz", body: p.body, options: o, correct_index: c, explanation: p.explanation || null, position: (i + 1) * 10 }); }
-      else pages.push({ kind: "text", title: p.title || null, body: p.body, position: (i + 1) * 10 });
+      if (p.kind === "quiz") { o = p.options.filter(Boolean); c = p.correct_index; if (o.length < 2 || !(c >= 0 && c < o.length)) return msg("Question " + (i + 1) + " needs 2 or more options and a valid right answer.", "err"); pages.push({ kind: "quiz", title: null, body: p.body, options: o, correct_index: c, explanation: p.explanation || null, position: (i + 1) * 10 }); }
+      else pages.push({ kind: "text", title: p.title || null, body: p.body, options: null, correct_index: null, explanation: null, position: (i + 1) * 10 });
     }
     $("ls_save").disabled = true;
-    var lid = lesson.existing_id, sum = $("ls_s").value.trim() || null;
+    var created = false, lid = lesson.existing_id, sum = $("ls_s").value.trim() || null;
     if (lid) {
       var up = await db.from("lessons").update({ summary: sum, title: title }).eq("id", lid); if (up.error) { $("ls_save").disabled = false; return msg(up.error.message, "err"); }
       var oc = await db.from("lesson_pages").select("id", { count: "exact", head: true }).eq("lesson_id", lid); var off = (oc.count || 0) * 10; pages.forEach(function (x) { x.position += off; });
@@ -157,10 +157,10 @@ mount: function (db, user) {
       var cnt = await db.from("lessons").select("id", { count: "exact", head: true }).eq("topic_id", lesson.topic_id);
       var ins = await db.from("lessons").insert({ topic_id: lesson.topic_id, title: title, summary: sum, lesson_type: "written", sort_order: (cnt.count || 0) + 1, is_published: false }).select("id").single();
       if (ins.error) { $("ls_save").disabled = false; return msg(ins.error.message, "err"); }
-      lid = ins.data.id;
+      lid = ins.data.id; created = true;
     }
     pages.forEach(function (x) { x.lesson_id = lid; });
-    var r = await db.from("lesson_pages").insert(pages); if (r.error) { $("ls_save").disabled = false; return msg("The lesson was created but its pages failed: " + r.error.message, "err"); }
+    var r = await db.from("lesson_pages").insert(pages); if (r.error) { if (created) await db.from("lessons").delete().eq("id", lid); $("ls_save").disabled = false; return msg("Could not save the lesson pages: " + r.error.message + (created ? " (nothing was kept, so you can press Save again)" : ""), "err"); }
     lesson = null; loadAllQuiet(); drawLesson(); msg("Lesson saved as hidden. Open it in Content to add pictures, then show it to students.", "ok");
   }
 
