@@ -44,7 +44,7 @@ async function enter(u){me=u;const {data}=await db.from("profiles").select("*").
  flushErrors();go(location.hash.slice(1)||"home")}
 $("go").onclick=async()=>{const {data,error}=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});if(error)return msg("lm",error.message,"err");enter(data.user)};
 $("out").onclick=async()=>{await db.auth.signOut();location.reload()};
-window.dashGo=v=>go(v);
+window.dashGo=v=>go(v);window.modal=modal;window.toast=toast;
 $("nav").onclick=$("mob").onclick=e=>{const b=e.target.closest("[data-v]");if(b)go(b.dataset.v)};
 function go(v){if(!NAV.some(n=>n[0]===v&&n[3]()))v="home";view=v;history.replaceState(null,"","#"+v);
  document.querySelectorAll("#nav button,#mob button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0);

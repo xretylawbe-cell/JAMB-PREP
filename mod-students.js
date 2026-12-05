@@ -114,11 +114,16 @@ Mods.students = {
       var p = cur.profile;
       $("sd_b").innerHTML = kv([["Email", p.email], ["Phone", p.phone], ["Joined", D(p.joined)], ["Last active", cur.last_active ? DT(cur.last_active) : "Not yet"], ["Referral code", p.referral_code], ["Referred by", p.referred_by]]) +
         '<div class="sec">Contact details</div><div class="grid"><div class="field"><label>Full name</label><input id="sd_n" value="' + E(p.name || "") + '"></div><div class="field"><label>Phone</label><input id="sd_ph" value="' + E(p.phone || "") + '"></div></div>' +
+        '<div class="row" style="margin-bottom:6px"><label class="switch"><input type="checkbox" id="sd_lb" ' + (p.hide_leaderboard ? "" : "checked") + '><i></i>Show on the leaderboard</label></div>' +
+        (isAdmin ? '<div class="sec">Login account</div><div class="row" style="margin-bottom:10px"><button class="btn sec sm" id="sd_em">Change login email</button><button class="btn sec sm" id="sd_pw">Set a temporary password</button></div>' : "") +
         '<div class="row"><button class="btn" id="sd_save">Save details</button><button class="btn sec" id="sd_msg">Send a message</button>' +
         (p.suspended ? '<button class="btn hi" id="sd_unsus">Restore account</button>' : '<button class="btn danger" id="sd_sus">Suspend account</button>') + "</div>" +
         (isAdmin ? '<div class="sec">Danger zone</div><button class="btn danger sm" id="sd_del">Delete this account permanently</button>' : "");
       $("sd_save").onclick = async function () { try { await rpc("student_update_profile", { p_student: p.id, p_name: $("sd_n").value, p_phone: $("sd_ph").value }); T("Details saved", "ok"); reopen(); } catch (e) { T(e.message, "err"); } };
       $("sd_msg").onclick = function () { message(p); };
+      $("sd_lb").onchange = async function () { try { await rpc("student_set_leaderboard", { p_student: p.id, p_hide: !$("sd_lb").checked }); T($("sd_lb").checked ? "Shown on the leaderboard" : "Hidden from the leaderboard", "ok"); } catch (e) { T(e.message, "err"); $("sd_lb").checked = !$("sd_lb").checked; } };
+      if ($("sd_em")) $("sd_em").onclick = function () { changeEmail(p); };
+      if ($("sd_pw")) $("sd_pw").onclick = function () { setPassword(p); };
       if ($("sd_sus")) $("sd_sus").onclick = function () { suspend(p); };
       if ($("sd_unsus")) $("sd_unsus").onclick = async function () { try { await rpc("student_set_suspended", { p_student: p.id, p_on: false }); T("Account restored", "ok"); reopen(); } catch (e) { T(e.message, "err"); } };
       if ($("sd_del")) $("sd_del").onclick = function () { del(p); };
@@ -133,6 +138,19 @@ Mods.students = {
       sub("Message " + (p.name || "student"), '<p class="muted" style="margin:0">It appears in the student\'s notification bell.</p><div class="field"><label>Title</label><input id="mg_t" placeholder="Your payment has been confirmed"></div><div class="field"><label>Message</label><textarea id="mg_b"></textarea></div>',
         '<button class="btn ghost" data-x>Cancel</button><button class="btn hi" id="mg_go">Send</button>',
         function (m) { $("mg_go").onclick = async function () { try { await rpc("student_message", { p_student: p.id, p_title: $("mg_t").value, p_body: $("mg_b").value }); m.close(); T("Message sent", "ok"); } catch (e) { T(e.message, "err"); } }; });
+    }
+    function changeEmail(p) {
+      sub("Change login email", '<p class="muted" style="margin:0">This is the email the student signs in with. Use it to fix a typing mistake. Tell the student the new address afterwards.</p><div class="field"><label>Current email</label><input value="' + E(p.email || "") + '" disabled></div><div class="field"><label>New email</label><input id="ce_e" type="email" placeholder="student@email.com"></div>',
+        '<button class="btn ghost" data-x>Cancel</button><button class="btn hi" id="ce_go">Change email</button>',
+        function (m) { $("ce_go").onclick = async function () { try { await rpc("student_set_email", { p_student: p.id, p_email: $("ce_e").value }); m.close(); T("Login email changed", "ok"); reopen(); } catch (e) { T(e.message, "err"); } }; });
+    }
+    function setPassword(p) {
+      sub("Set a temporary password", '<p class="muted" style="margin:0">For a student who cannot reset it themselves. Give them the password and ask them to change it after signing in.</p><div class="field"><label>New password (8 or more characters)</label><div class="row"><input id="pw_p" style="flex:1;min-width:160px" placeholder="Type one, or make one"><button class="btn sec sm" id="pw_mk">Make one</button></div></div>',
+        '<button class="btn ghost" data-x>Cancel</button><button class="btn hi" id="pw_go">Set password</button>',
+        function (m) {
+          $("pw_mk").onclick = function () { var c = "abcdefghjkmnpqrstuvwxyz23456789", o = ""; for (var i = 0; i < 10; i++) o += c[Math.floor(Math.random() * c.length)]; $("pw_p").value = o; };
+          $("pw_go").onclick = async function () { var pw = $("pw_p").value; try { await rpc("student_set_password", { p_student: p.id, p_password: pw }); m.close(); T("Password set. Tell the student: " + pw, "ok"); } catch (e) { T(e.message, "err"); } };
+        });
     }
     function suspend(p) {
       sub("Suspend account", '<p class="muted" style="margin:0">The student is signed out of lessons and tests until you restore the account. Their data is kept.</p><div class="field"><label>Reason (only staff see this)</label><input id="su_r" placeholder="e.g. Payment dispute"></div>',
@@ -150,12 +168,15 @@ Mods.students = {
       $("sd_b").innerHTML = (cur.courses.length ? cur.courses.map(function (c) {
         var on = c.access_until && new Date(c.access_until) > new Date();
         return '<div class="item"><div class="row"><span class="grow"><b>' + E(c.name) + '</b><div class="muted">Registered ' + D(c.since) + " · " + (c.access_until ? (on ? "Access until " : "Ended ") + D(c.access_until) : "No paid time yet") + '</div></span><span class="tag ' + (on ? "g" : "y") + '">' + (on ? "Active" : "Not active") + "</span></div>" +
-          '<div class="row" style="margin-top:8px"><button class="btn sm sec" data-add="' + c.course_id + '" data-d="30">+30 days</button><button class="btn sm sec" data-add="' + c.course_id + '" data-d="90">+90 days</button><button class="btn sm ghost" data-custom="' + c.course_id + '">Custom days</button><button class="btn sm danger" data-end="' + c.course_id + '">End access</button><button class="btn sm ghost" data-rm="' + c.course_id + '">Remove course</button></div></div>';
+          '<div class="row" style="margin-top:8px"><button class="btn sm sec" data-add="' + c.course_id + '" data-d="30">+30 days</button><button class="btn sm sec" data-add="' + c.course_id + '" data-d="90">+90 days</button><button class="btn sm ghost" data-custom="' + c.course_id + '">Custom days</button><button class="btn sm danger" data-end="' + c.course_id + '">End access</button><button class="btn sm ghost" data-rm="' + c.course_id + '">Remove course</button></div>' +
+          '<div class="row" style="margin-top:8px"><input type="date" id="exp_' + c.course_id + '" value="' + (c.access_until ? new Date(c.access_until).toISOString().slice(0, 10) : "") + '" style="max-width:170px" aria-label="Access end date"><button class="btn sm sec" data-setexp="' + c.course_id + '">Set end date</button><button class="btn sm ghost" data-chg="' + c.course_id + '">Change course</button></div></div>';
       }).join("") : '<div class="empty">This student has not chosen a course yet.</div>') +
         '<div class="sec">Add a course</div><div class="row"><select id="ac_c" style="flex:1;min-width:180px"><option value="">Choose a course</option>' + S.courses.filter(function (c) { return !have[c.id]; }).map(function (c) { return '<option value="' + c.id + '">' + E(c.name) + "</option>"; }).join("") + '</select><input id="ac_d" type="number" min="1" value="30" style="width:90px" aria-label="Days"><button class="btn hi" id="ac_go">Add</button></div>';
       var give = async function (cid, days) { try { var r = await rpc("student_set_access", { p_student: p.id, p_course: +cid, p_days: +days }); T("Access now runs until " + D(r), "ok"); reopen(); } catch (e) { T(e.message, "err"); } };
       $("sd_b").onclick = function (e) {
         var b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.setexp) { var dv = $("exp_" + b.dataset.setexp).value; if (!dv) return T("Choose a date first", "err"); rpc("student_set_expiry", { p_student: p.id, p_course: +b.dataset.setexp, p_until: dv }).then(function (r) { T("Access now ends on " + D(r), "ok"); reopen(); }).catch(function (er) { T(er.message, "err"); }); return; }
+        if (b.dataset.chg) { var fromC = +b.dataset.chg; sub("Change course", '<p class="muted" style="margin:0">Moves the student to a different course and keeps their access time. Use it if they picked the wrong one.</p><div class="field"><label>New course</label><select id="cc_c"><option value="">Choose a course</option>' + S.courses.filter(function (c) { return !have[c.id]; }).map(function (c) { return '<option value="' + c.id + '">' + E(c.name) + "</option>"; }).join("") + '</select></div>', '<button class="btn ghost" data-x>Cancel</button><button class="btn hi" id="cc_go">Change course</button>', function (m) { $("cc_go").onclick = async function () { if (!$("cc_c").value) return T("Choose a course", "err"); try { await rpc("student_change_course", { p_student: p.id, p_from: fromC, p_to: +$("cc_c").value }); m.close(); T("Course changed", "ok"); reopen(); } catch (er) { T(er.message, "err"); } }; }); return; }
         if (b.dataset.add) give(b.dataset.add, b.dataset.d);
         else if (b.dataset.custom) sub("Add days", '<div class="field"><label>How many days?</label><input id="cd_d" type="number" min="1" value="30"></div>', '<button class="btn ghost" data-x>Cancel</button><button class="btn hi" id="cd_go">Add days</button>', function (m) { $("cd_go").onclick = function () { m.close(); give(b.dataset.custom, $("cd_d").value); }; });
         else if (b.dataset.end) sub("End access", '<p style="margin:0">Access to this course stops now. The student keeps their account and progress.</p>', '<button class="btn ghost" data-x>Cancel</button><button class="btn danger" id="en_go">End access</button>', function (m) { $("en_go").onclick = async function () { try { await rpc("student_end_access", { p_student: p.id, p_course: +b.dataset.end }); m.close(); T("Access ended", "ok"); reopen(); } catch (er) { T(er.message, "err"); } }; });
