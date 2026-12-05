@@ -143,9 +143,9 @@ mount: function (db, user) {
       (id !== null ? '<div class="rowx"><h3 class="sec" style="margin:8px 0">Subtopics and sub-subtopics</h3><button class="btn hi" data-act="new-lesson">+ New subtopic</button></div>' +
         (lessons.map(function (l, i) {
           return '<div class="item row"><button class="rowmain" data-ol="' + l.id + '"><b>' + esc(l.title) + "</b> " + (l.is_published ? "" : '<span class="tag r">Hidden</span>') + '<div class="chips">' + chip(pc[l.id] || 0, "page") + (l.duration_minutes ? "<i>" + l.duration_minutes + " min</i>" : "") + "</div></button>" +
-            '<button class="btn sec" data-mv="lesson" data-i="' + i + '" data-d="-1" aria-label="Move up">↑</button><button class="btn sec" data-mv="lesson" data-i="' + i + '" data-d="1" aria-label="Move down">↓</button><button class="btn sec" data-act="new-sub" data-p="' + l.id + '">+ Sub</button></div>' +
+            '<button class="btn sec" data-mv="lesson" data-i="' + i + '" data-d="-1" aria-label="Move up">↑</button><button class="btn sec" data-mv="lesson" data-i="' + i + '" data-d="1" aria-label="Move down">↓</button><button class="btn sec" data-act="new-sub" data-p="' + l.id + '">+ Sub</button><button class="btn sec" data-wl="' + l.id + '">✨ Write</button></div>' +
             ((S.subs[l.id] || []).map(function (c) {
-              return '<div class="item row" style="margin-left:22px;border-left:4px solid var(--hi)"><button class="rowmain" data-ol="' + c.id + '"><b>' + esc(c.title) + "</b> " + (c.is_published ? "" : '<span class="tag r">Hidden</span>') + '<div class="chips">' + chip(pc[c.id] || 0, "page") + "</div></button></div>";
+              return '<div class="item row" style="margin-left:22px;border-left:4px solid var(--hi)"><button class="rowmain" data-ol="' + c.id + '"><b>' + esc(c.title) + "</b> " + (c.is_published ? "" : '<span class="tag r">Hidden</span>') + '<div class="chips">' + chip(pc[c.id] || 0, "page") + '</div></button><button class="btn sec" data-wl="' + c.id + '">✨ Write</button></div>';
             }).join(""));
         }).join("") || '<div class="empty">No subtopics yet.</div>') : "") +
       '<div class="rowx"><h3 class="sec" style="margin:14px 0 8px">Questions</h3><button class="btn hi" data-act="new-q">+ New question</button></div>' +
@@ -228,14 +228,50 @@ mount: function (db, user) {
   function drawPages() {
     $("pglist").innerHTML = PG.rows.map(function (p, i) {
       return '<div class="item row"><span style="flex:1;min-width:160px"><b>' + (i + 1) + ". " + esc(p.kind === "quiz" ? "question" : p.kind) + "</b> " + esc(p.title || "") + '<div class="muted">' + esc(((p.body || p.media_url || "") + "").slice(0, 90)) + "</div></span>" +
-        '<button class="btn sec" data-pu="' + i + '" aria-label="Move up">↑</button><button class="btn sec" data-pd="' + i + '" aria-label="Move down">↓</button><button class="btn sec" data-pe="' + p.id + '">Edit</button><button class="btn sec" data-px="' + p.id + '">Delete</button></div>';
+        '<button class="btn sec" data-pu="' + i + '" aria-label="Move up">↑</button><button class="btn sec" data-pd="' + i + '" aria-label="Move down">↓</button><button class="btn sec" data-pe="' + p.id + '">Edit</button>' + (p.kind === "text" ? '<button class="btn sec" data-pm="' + p.id + '">Explain more</button><button class="btn sec" data-ps="' + p.id + '">Add sketch</button>' : "") + '<button class="btn sec" data-px="' + p.id + '">Delete</button></div>';
     }).join("") || '<div class="empty">No pages yet.</div>';
+  }
+  /* AI: draw a labelled sketch for a text page; it is added as a picture page right after it */
+  function sketchPage(pid) {
+    var i, p = null; for (i = 0; i < PG.rows.length; i++) if (PG.rows[i].id === pid) { p = PG.rows[i]; break; }
+    if (!p || typeof modal !== "function" || !window.QAI_sketch) return alert("The Studio is not loaded. Refresh the page and try again.");
+    var note = function (t, k) { if (typeof toast === "function") toast(t, k); else alert(t); };
+    window.QAI_sketch(db, { subject: (S.subject && S.subject.name) || "", topic: (S.topic && S.topic.name) || "", subtopic: S.lesson.title, card: { title: p.title || "", body: p.body || "" }, idea: "", folder: "l" + S.lesson.id,
+      done: async function (url, cap) {
+        try {
+          var later = PG.rows.filter(function (x) { return x.position > p.position || (x.position === p.position && x.id > p.id); }), k;
+          for (k = 0; k < later.length; k++) { var u = await db.from("lesson_pages").update({ position: later[k].position + 10 }).eq("id", later[k].id); if (u.error) throw new Error(u.error.message); }
+          var ins = await db.from("lesson_pages").insert({ lesson_id: S.lesson.id, kind: "image", title: null, body: cap || null, media_url: url, position: p.position + 10 });
+          if (ins.error) throw new Error(ins.error.message); note("Sketch added after this page.", "ok"); showLesson(S.lesson.id);
+        } catch (e) { note(e.message, "err"); }
+      } });
+  }
+  /* AI: add one or two clearer cards right after a card that does not explain its idea well enough */
+  function explainPage(pid) {
+    var i, p = null; for (i = 0; i < PG.rows.length; i++) if (PG.rows[i].id === pid) { p = PG.rows[i]; break; }
+    if (!p || typeof modal !== "function" || !window.QAI_call) return alert("The Studio is not loaded. Refresh the page and try again.");
+    var note = function (t, k) { if (typeof toast === "function") toast(t, k); else alert(t); };
+    var m = modal({ title: "Explain this more", body: '<p class="muted" style="margin:0">The AI adds one or two new cards right after this one that explain the same idea more slowly, with an example. You can edit or delete them afterwards.</p><div class="field"><label>What is unclear? (optional)</label><textarea id="ex_u" placeholder="e.g. students do not see why the sign changes"></textarea></div>', foot: '<button class="btn ghost" data-x>Cancel</button><button class="btn hi" id="ex_go">Explain more</button>' });
+    m.querySelector("[data-x]").onclick = m.close;
+    document.getElementById("ex_go").onclick = async function () {
+      var unclear = document.getElementById("ex_u").value; m.close(); note("Writing a clearer explanation...");
+      try {
+        var t = S.topic || {}, sub = (S.subject && S.subject.name) || "";
+        var r = await window.QAI_call(db, { mode: "expand_card", subject: sub, topic: t.name || "", subtopic: S.lesson.title, card: { title: p.title || "", body: p.body || "" }, unclear: unclear });
+        var pages = (r && r.pages || []).filter(function (x) { return x && x.body; }); if (!pages.length) throw new Error("No explanation came back. Try again.");
+        var later = PG.rows.filter(function (x) { return x.position > p.position || (x.position === p.position && x.id > p.id); });
+        for (i = 0; i < later.length; i++) { var u = await db.from("lesson_pages").update({ position: later[i].position + 10 * pages.length }).eq("id", later[i].id); if (u.error) throw new Error(u.error.message); }
+        var rows = pages.map(function (x, k) { return { lesson_id: S.lesson.id, kind: "text", title: x.title || null, body: x.body, position: p.position + 10 * (k + 1) }; });
+        var ins = await db.from("lesson_pages").insert(rows); if (ins.error) throw new Error(ins.error.message);
+        note(pages.length + " new card(s) added after this one.", "ok"); showLesson(S.lesson.id);
+      } catch (e) { note(e.message, "err"); }
+    };
   }
   function pageForm(k, p) {
     PG.e = { k: k, id: p && p.id };
     var h = '<div class="card" style="border:2px dashed var(--ink);margin-top:12px"><h3>' + (p ? "Edit" : "New") + " " + (k === "quiz" ? "question" : k) + " page</h3>";
     if (k !== "quiz") h += '<div class="field"><label>Heading (optional)</label><input id="pg_t" value="' + esc(p && p.title) + '"></div>';
-    h += '<div class="field"><label>' + (k === "quiz" ? "Question" : k === "text" ? "Text (put **two stars** around words to bold them)" : "Caption (optional)") + '</label><textarea id="pg_b">' + esc(p && p.body) + "</textarea></div>";
+    h += '<div class="field"><label>' + (k === "quiz" ? "Question" : k === "text" ? "Text (**two stars** = bold. Table: lines like | A | B | with |---|---| under the header. List: - item. Tip box: > text)" : "Caption (optional)") + '</label><textarea id="pg_b">' + esc(p && p.body) + "</textarea></div>";
     if (k === "image" || k === "video" || k === "audio") h += '<div class="field"><label>' + (k === "video" ? "Video link (YouTube or https), or upload a file" : "Upload a file") + "</label>" + (k === "video" ? '<input id="pg_u" placeholder="https://" value="' + esc(p && p.media_url) + '">' : "") + '<input type="file" id="pg_f" accept="' + k + '/*" style="margin-top:6px"></div>';
     if (k === "quiz") h += '<div class="field"><label>Options, one per line (2 to 5)</label><textarea id="pg_o">' + esc(((p && p.options) || []).join("\n")) + '</textarea></div><div class="field"><label>Right option number</label><input id="pg_c" type="number" min="1" value="' + (p ? (p.correct_index == null ? 0 : p.correct_index) + 1 : 1) + '"></div><div class="field"><label>Explanation (shown after answering)</label><textarea id="pg_x">' + esc(p && p.explanation) + "</textarea></div>";
     h += '<div class="actions"><button class="btn hi" data-act="save-page">Save page</button><button class="btn sec" data-act="cancel-page">Cancel</button></div><div id="pgm"></div></div>';
@@ -280,6 +316,9 @@ mount: function (db, user) {
     if (d.qd) { if (!confirm("Delete this question? This cannot be undone.")) return; r = await db.from("questions").delete().eq("id", +d.qd); if (r.error) return msg(r.error.code === "23503" ? "This question is in students' past tests, so it cannot be deleted. Hide it instead." : r.error.message, "err"); return loadQuestions(true); }
     if (d.pk) return pageForm(d.pk, null);
     if (d.pe) { var pp = PG.rows.filter(function (x) { return x.id === +d.pe; })[0]; return pageForm(pp.kind, pp); }
+    if (d.pm) return explainPage(+d.pm);
+    if (d.ps) return sketchPage(+d.ps);
+    if (d.wl) { window.StudioPreset = { mode: "lesson", subject_id: S.subject && S.subject.id, topic_id: S.topic && S.topic.id, lesson_id: +d.wl }; if (window.dashGo) window.dashGo("studio"); return; }
     if (d.px) { if (!confirm("Delete this page?")) return; r = await db.from("lesson_pages").delete().eq("id", +d.px); if (r.error) return msg(r.error.message, "err"); PG.rows = PG.rows.filter(function (x) { return x.id !== +d.px; }); return drawPages(); }
     if (d.pu !== undefined || d.pd !== undefined) {
       var i2 = +(d.pu !== undefined ? d.pu : d.pd), j2 = d.pu !== undefined ? i2 - 1 : i2 + 1, a = PG.rows[i2], c = PG.rows[j2]; if (!a || !c) return;

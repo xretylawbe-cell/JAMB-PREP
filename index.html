@@ -93,7 +93,7 @@ button{transition:transform .12s,box-shadow .15s,background .15s,opacity .15s}bu
 .lcard{border-radius:0}.lfoot{backdrop-filter:blur(10px)}
 @media(min-width:900px){.nav{background:#fff}.nav button svg{width:20px;height:20px}.nav .on span{border:0}.nav .on:before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--hi)}.nav button{position:relative}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style></head><body>
+.rich p{margin:0 0 12px;line-height:1.75}.rich ul,.rich ol{margin:0 0 12px;padding-left:22px;line-height:1.7}.rich li{margin-bottom:4px}.rich .tw{overflow-x:auto;margin:2px 0 14px}.rich table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}.rich th,.rich td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.rich th{background:var(--tint2);color:var(--ink)}.rich .callout{background:#fff8d6;border-left:4px solid var(--hi);border-radius:10px;padding:10px 14px;margin:0 0 14px;line-height:1.65}</style></head><body>
 <section id="auth"><div class="auth">
 <img src="logo.jpg" alt="Qorevia Academy" style="width:min(220px,60%);border-radius:22px;display:block;margin:0 auto 10px;box-shadow:0 8px 24px rgba(42,15,107,.25)"><h1>Qorevia JAMB Prep</h1><p class="muted" style="font-weight:700;color:var(--ink)">Your Knowledge. Your Future. Your Victory.</p><p class="muted">Lessons, live classes and timed practice tests in one place.</p><p class="muted" style="font-size:11px">Version 18</p>
 <div class="card" style="margin-top:18px">
@@ -221,6 +221,13 @@ $("courses").onclick=async e=>{const b=e.target.closest("[data-c]");if(!b||!conf
  b.disabled=true;const {error}=await db.rpc("enroll_course",{p_course_id:Number(b.dataset.c)});if(error){alert(error.message);b.disabled=false;return}await loadMine();home()};
 /* study: subject hub, lesson path, page-by-page player */
 let ST={sid:0,order:[],lessons:[],topics:[],prog:{}},LP=null;
+const rich=s=>{const e=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>"),sep=/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+ return String(s||"").replace(/\r/g,"").split(/\n{2,}/).map(b=>{const L=b.split("\n").filter(l=>l.trim()!=="");if(!L.length)return"";
+  if(L.length>1&&L.every(l=>/^\s*\|.*\|\s*$/.test(l))){const R=L.filter(l=>!sep.test(l)).map(l=>l.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+   if(R.length>1)return`<div class="tw"><table class="rt"><thead><tr>${R[0].map(c=>`<th>${e(c)}</th>`).join("")}</tr></thead><tbody>${R.slice(1).map(r=>`<tr>${r.map(c=>`<td>${e(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+  if(L.every(l=>/^\s*([-*•]|\d+[.)])\s+/.test(l))){const ol=/^\s*\d/.test(L[0]);return`<${ol?"ol":"ul"}>${L.map(l=>`<li>${e(l.replace(/^\s*([-*•]|\d+[.)])\s+/,""))}</li>`).join("")}</${ol?"ol":"ul"}>`}
+  if(L.every(l=>/^\s*>/.test(l)))return`<div class="callout">${L.map(l=>e(l.replace(/^\s*>\s?/,""))).join("<br>")}</div>`;
+  return`<p>${L.map(e).join("<br>")}</p>`}).join("")};
 const fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
 async function loadProg(){const {data}=await db.from("lesson_progress").select("lesson_id,completed,last_position_seconds").eq("student_id",me.id);const m={};(data||[]).forEach(x=>m[x.lesson_id]=x);return m}
 async function showSubs(){ST.sid=0;const el=$("study");el.innerHTML='<h2 class="pt">Subjects</h2><div id="sl"><div class="empty">Loading...</div></div>';
@@ -248,7 +255,7 @@ async function openLesson(id){if(!id)return;const [a,b]=await Promise.all([db.fr
  LP={l,pages,i:sp>0&&sp<pages.length&&!ST.prog[id]?.completed?sp:0,right:0,quiz:0,checked:false,pick:-1};$("lnext").classList.remove("hid");go("lesson");drawLP()}
 function drawLP(){const {pages,i}=LP,p=pages[i],last=i===pages.length-1;$("lprog").style.width=Math.round(100*i/pages.length)+"%";$("lcount").textContent=(i+1)+" / "+pages.length;let h="";
  if(p.title)h+=`<h2>${esc(p.title)}</h2>`;
- if(p.kind==="text")h+=`<div style="white-space:pre-wrap">${fmt(p.body)}</div>`;
+ if(p.kind==="text")h+=`<div class="rich">${rich(p.body)}</div>`;
  else if(p.kind==="image")h+=`<img src="${esc(https(p.media_url))}" alt="" style="max-width:100%;border-radius:14px">${p.body?`<p>${fmt(p.body)}</p>`:""}`;
  else if(p.kind==="video"){h+=/youtube|youtu\.be/.test(p.media_url||"")?`<iframe class="rvid" src="${esc(embed(p.media_url))}" allowfullscreen></iframe>`:`<video class="media" controls playsinline src="${esc(https(p.media_url))}"></video>`;if(p.body)h+=`<p>${fmt(p.body)}</p>`}
  else if(p.kind==="audio")h+=`<audio class="media" controls src="${esc(https(p.media_url))}"></audio>${p.body?`<p>${fmt(p.body)}</p>`:""}`;
