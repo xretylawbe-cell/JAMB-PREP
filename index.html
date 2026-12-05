@@ -231,13 +231,13 @@ const rich=s=>{const e=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>"),sep=/^\s*
 const fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
 async function loadProg(){const {data}=await db.from("lesson_progress").select("lesson_id,completed,last_position_seconds").eq("student_id",me.id);const m={};(data||[]).forEach(x=>m[x.lesson_id]=x);return m}
 async function showSubs(){ST.sid=0;const el=$("study");el.innerHTML='<h2 class="pt">Subjects</h2><div id="sl"><div class="empty">Loading...</div></div>';
- const [a,b,c,pg]=await Promise.all([loadSubjects().then(d=>({data:d})),db.from("topics").select("id,subject_id").eq("is_published",true),db.from("lessons").select("id,topic_id").eq("is_published",true),loadProg()]);
+ const [a,b,c,pg]=await Promise.all([loadSubjects().then(d=>({data:d})),pageAll(()=>db.from("topics").select("id,subject_id").eq("is_published",true).order("id")),pageAll(()=>db.from("lessons").select("id,topic_id").eq("is_published",true).order("id")),loadProg()]);
  subs=a.data||[];const tsub={};(b.data||[]).forEach(t=>tsub[t.id]=t.subject_id);const tot={},dn={};
  (c.data||[]).forEach(l=>{const s=tsub[l.topic_id];if(!s)return;tot[s]=(tot[s]||0)+1;if(pg[l.id]?.completed)dn[s]=(dn[s]||0)+1});
  $("sl").innerHTML=subs.map(s=>{const t=tot[s.id]||0,d=dn[s.id]||0;return `<button class="card item" data-s="${s.id}"><div class="row"><span style="font-size:28px">${esc(s.icon||"📘")}</span><span style="flex:1;text-align:left"><h3>${esc(s.name)}</h3><span class="muted">${t?d+" of "+t+" lessons done":"No lessons yet"}</span></span><span>›</span></div>${t?`<div class="bar"><i style="width:${Math.round(100*d/t)}%"></i></div>`:""}</button>`}).join("")||'<div class="empty">No subjects yet for your course.</div>'}
 async function openSubject(id){const s=subs.find(x=>x.id===id);ST.sid=id;const el=$("study");el.innerHTML='<div class="empty">Loading...</div>';
  const {data:tp}=await db.from("topics").select("*").eq("subject_id",id).eq("is_published",true).order("sort_order");const ids=(tp||[]).map(t=>t.id);
- const {data:ls}=ids.length?await db.from("lessons").select("id,topic_id,title,summary,duration_minutes,sort_order,parent_id").in("topic_id",ids).eq("is_published",true).order("sort_order"):{data:[]};
+ const {data:ls}=ids.length?await pageAll(()=>db.from("lessons").select("id,topic_id,title,summary,duration_minutes,sort_order,parent_id").in("topic_id",ids).eq("is_published",true).order("sort_order").order("id")):{data:[]};
  ST.prog=await loadProg();ST.topics=tp||[];ST.lessons=ls||[];const byT={};const lid=new Set(ST.lessons.map(l=>l.id)),kids={};ST.lessons.forEach(l=>{if(l.parent_id&&lid.has(l.parent_id))(kids[l.parent_id]??=[]).push(l)});ST.lessons.filter(l=>!l.parent_id||!lid.has(l.parent_id)).forEach(l=>{(byT[l.topic_id]??=[]).push(l);(kids[l.id]||[]).forEach(k=>byT[l.topic_id].push(k))});
  ST.order=[];ST.topics.forEach(t=>(byT[t.id]||[]).forEach(l=>ST.order.push(l.id)));
  const next=ST.order.find(i=>!ST.prog[i]?.completed),done=ST.order.filter(i=>ST.prog[i]?.completed).length,tot=ST.order.length;
@@ -283,6 +283,8 @@ async function loadMe(){const [a,p]=await Promise.all([
  db.from("exam_attempts").select("exam_title,score,total_questions,mode,submitted_at").eq("student_id",me.id).eq("status","submitted").order("submitted_at",{ascending:false}).limit(8),
  db.from("lesson_progress").select("id").eq("student_id",me.id).eq("completed",true)]);
  $("mebox").innerHTML=profH()+'<div id="improve"></div>'+`<div class="card"><div class="score">${(p.data||[]).length}</div><div class="muted">lessons completed</div></div><h3 style="margin:14px 0 8px">Recent tests</h3>`+((a.data||[]).map(x=>`<div class="card row"><span><b>${esc(x.exam_title)}</b><div class="muted">${esc(new Date(x.submitted_at).toLocaleDateString())}</div></span><b>${x.score}/${x.mode==="jamb"?400:x.total_questions}</b></div>`).join("")||'<div class="empty">You have not written a test yet.</div>');loadImprove()}
+/* the database returns at most 1000 rows per request, so big lists are fetched page by page */
+async function pageAll(make){let out=[],from=0,r;for(;;){r=await make().range(from,from+999);if(r.error)return{data:out,error:r.error};out=out.concat(r.data||[]);if(!r.data||r.data.length<1000)break;from+=1000}return{data:out}}
 /* a student sees only the subjects of their own course, plus any subject marked visible to everyone */
 async function loadSubjects(){const {data}=await db.from("subjects").select("*").eq("is_published",true).order("sort_order");let l=data||[];
  if(prof&&prof.role&&prof.role!=="student")return l;

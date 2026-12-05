@@ -78,6 +78,11 @@ mount: function (db, user) {
   if (!document.getElementById("css-studio")) { var __s = document.createElement("style"); __s.id = "css-studio"; __s.textContent = Mods.studio.css; document.head.appendChild(__s); }
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  async function pageAll(make) {
+    var out = [], from = 0, step = 1000, r;
+    for (;;) { r = await make().range(from, from + step - 1); if (r.error) return { data: out, error: r.error }; out = out.concat(r.data || []); if (!r.data || r.data.length < step) break; from += step; }
+    return { data: out };
+  }
   var LES = [], LP = {}, PC = {}, dupTotal = 0, root = $("stu"), tab = "q", subjects = [], topics = [], drafts = [], lesson = null, seq = 0, stopFlag = false, busy = false, preset = window.StudioPreset || null; window.StudioPreset = null;
   if (preset && preset.mode === "lesson") tab = "l";
   function msg(t, k) { var e = $("stmsg"); if (e) e.innerHTML = t ? '<div class="note ' + (k || "") + '">' + esc(t) + "</div>" : ""; }
@@ -106,7 +111,7 @@ mount: function (db, user) {
     var body = "";
     if (tab === "q") body = '<div class="card"><div class="grid2"><div class="field"><label>Subject</label><select id="st_sub">' + subOpts(sid) + '</select></div><div class="field"><label>Topic</label><select id="st_top">' + topOpts(sid, tid, "Every topic in this subject") + '</select></div><div class="field"><label>Questions per topic</label><select id="st_n"><option>5</option><option selected>10</option><option>15</option></select></div><div class="field"><label>Difficulty</label><select id="st_d"><option value="mixed">Mixed</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div></div><label class="chk"><input type="checkbox" id="st_v" checked>Double-check the answers (recommended: questions the AI is unsure about are flagged)</label><div class="actions"><button class="btn hi" id="st_go">Make questions</button><button class="btn sec hid" id="st_stop">Stop</button></div><div id="st_prog" class="muted" style="margin-top:8px"></div></div><div id="st_res"></div>';
     else if (tab === "x") body = '<div class="card"><p class="muted">Paste questions you wrote yourself or have permission to use, or choose a PDF. The AI tidies them into the right format. It does not make up answers: if the answer is missing you pick it.</p><div class="grid2"><div class="field"><label>Subject</label><select id="st_sub">' + subOpts(sid) + '</select></div><div class="field"><label>Topic (optional)</label><select id="st_top">' + topOpts(sid, tid, "No topic yet") + '</select></div><div class="field"><label>Year (only for real past questions)</label><input id="st_y" type="number" placeholder="e.g. 2019"></div><div class="field"><label>Or choose a PDF (under 4 MB)</label><input id="st_f" type="file" accept="application/pdf"></div></div><div class="field"><label>Paste the questions here</label><textarea id="st_t" style="min-height:140px"></textarea></div><label class="chk"><input type="checkbox" id="st_own">These questions are mine, or I have permission to use them</label><div class="actions"><button class="btn hi" id="st_ex">Tidy these questions</button></div></div><div id="st_res"></div>';
-    else if (tab === "l") body = '<div class="card"><div class="grid2"><div class="field"><label>Subject</label><select id="st_sub">' + subOpts(sid) + '</select></div><div class="field"><label>Topic</label><select id="st_top">' + topOpts(sid, tid) + '</select></div></div><div class="field"><label>Choose the subtopic or sub-subtopic to write</label><div id="st_tree" class="tree"></div><select id="st_pick" class="hid">' + pickOpts(tid || (topics.filter(function (t) { return t.subject_id === sid; })[0] || {}).id) + '</select><div class="actions" style="margin-top:6px"><button class="btn sec sm" id="st_next">Next unfinished</button><label class="chk" style="margin:0;padding:6px 10px"><input type="checkbox" id="st_hide">Hide finished</label></div></div><div class="field"><label>Subtopic (the lesson to write)</label><input id="st_s" placeholder="e.g. Parts of a cell"></div><div id="st_cont"></div><div class="actions"><button class="btn hi" id="st_dl">Start the lesson</button></div><p class="muted" style="margin:6px 0 0">The AI first makes an outline, then writes the lesson a few sections at a time so you can read as it goes. Save what is ready and continue later.</p></div><div id="st_res"></div>';
+    else if (tab === "l") body = '<div class="card"><div class="grid2"><div class="field"><label>Subject</label><select id="st_sub">' + subOpts(sid) + '</select></div><div class="field"><label>Topic</label><select id="st_top">' + topOpts(sid, tid) + '</select></div></div><div class="field"><label>Subtopic</label><select id="st_l1"></select></div><div class="field hid" id="st_l2w"><label>Sub-subtopic</label><select id="st_l2"></select></div><input type="hidden" id="st_pick" value=""><div id="st_items"></div><div class="actions" style="margin:0 0 6px"><button class="btn sec sm" id="st_next">Next unfinished</button></div><div class="field"><label>Subtopic (the lesson to write)</label><input id="st_s" placeholder="e.g. Parts of a cell"></div><div id="st_cont"></div><div class="actions"><button class="btn hi" id="st_dl">Start the lesson</button></div><p class="muted" style="margin:6px 0 0">The AI first makes an outline, then writes the lesson a few sections at a time so you can read as it goes. Save what is ready and continue later.</p></div><div id="st_res"></div>';
     else body = '<div id="st_res"><p class="muted">Loading...</p></div>';
     root.innerHTML = head + body;
     if (tab === "r") loadReports(); else if (tab === "l") { drawTree(); showCont(); drawLesson(); } else drawDrafts();
@@ -126,8 +131,13 @@ mount: function (db, user) {
       '<div class="bar"><b id="st_cnt">' + kept + " selected</b><button class=\"btn sec\" data-all=\"1\">All</button><button class=\"btn sec\" data-all=\"0\">None</button><button class=\"btn sec\" data-all=\"ok\">Only unflagged</button><select id=\"st_pub\"><option value=\"0\">Save as hidden</option><option value=\"1\">Save and publish</option></select><button class=\"btn hi\" id=\"st_save\">Save selected</button></div>";
   }
   async function loadAll() {
-    var a = await Promise.all([db.from("subjects").select("id,name").order("sort_order"), db.from("topics").select("id,name,subject_id").order("sort_order"), db.from("lessons").select("id,title,topic_id,parent_id,is_published").order("sort_order"), db.from("lesson_plans").select("lesson_id,plan,next_section,quiz_done"), db.from("lesson_pages").select("lesson_id")]);
-    subjects = a[0].data || []; topics = a[1].data || []; LES = a[2].data || []; LP = {}; (a[3].data || []).forEach(function (x) { LP[x.lesson_id] = x; }); PC = {}; (a[4].data || []).forEach(function (x) { PC[x.lesson_id] = (PC[x.lesson_id] || 0) + 1; }); draw(); applyPreset();
+    var a = await Promise.all([
+      pageAll(function () { return db.from("subjects").select("id,name").order("sort_order").order("id"); }),
+      pageAll(function () { return db.from("topics").select("id,name,subject_id").order("sort_order").order("id"); }),
+      pageAll(function () { return db.from("lessons").select("id,title,topic_id,parent_id,is_published").order("sort_order").order("id"); }),
+      pageAll(function () { return db.from("lesson_plans").select("lesson_id,plan,next_section,quiz_done").order("lesson_id"); })]);
+    subjects = a[0].data || []; topics = a[1].data || []; LES = a[2].data || []; LP = {}; (a[3].data || []).forEach(function (x) { LP[x.lesson_id] = x; }); PC = {};
+    draw(); await loadPC(); drawPickers(); applyPreset();
   }
 
   /* ----- make questions ----- */
@@ -185,7 +195,7 @@ mount: function (db, user) {
   function cleanCard(p) {
     if (!p || typeof p !== "object") return null;
     if (p.kind === "quiz") { var o = Array.isArray(p.options) ? p.options.map(String).filter(Boolean) : [], ci = parseInt(p.correct_index); if (o.length < 2 || !(ci >= 0 && ci < o.length)) return null; return { kind: "quiz", title: "", body: String(p.body || ""), options: o, correct_index: ci, explanation: p.explanation || "" }; }
-    if (!p.body) return null; return { kind: "text", title: p.title || "", body: String(p.body) };
+    if (!p.body) return null; return { kind: "text", title: p.title || "", body: String(p.body), section: p.section };
   }
   var texts = function () { return lesson.pages.filter(function (p) { return p.kind === "text"; }); };
   var quizzes = function () { return lesson.pages.filter(function (p) { return p.kind === "quiz"; }); };
@@ -202,29 +212,46 @@ mount: function (db, user) {
     l.filter(function (x) { return !x.parent_id; }).forEach(function (x) { out.push({ x: x, sub: false, kids: (by[x.id] || []).length }); (by[x.id] || []).forEach(function (c) { out.push({ x: c, sub: true, kids: 0 }); }); });
     return out;
   }
-  function drawTree() {
-    var el = $("st_tree"); if (!el) return; var tid = +($("st_top") || {}).value, cur = +($("st_pick") || {}).value, hide = $("st_hide") && $("st_hide").checked;
-    var html = treeItems(tid).map(function (it) {
-      var st = lessonStatus(it.x); if (hide && st.done && it.x.id !== cur) return "";
-      return '<button class="trow ' + (it.sub ? "sub " : "") + (it.x.id === cur ? "on" : "") + '" data-pick="' + it.x.id + '"><span class="tt">' + esc(it.x.title) + "</span>" + (it.kids ? '<span class="tag">' + it.kids + " parts</span>" : "") + '<span class="tag ' + st.c + '">' + esc(st.t) + "</span></button>";
-    }).join("");
-    el.innerHTML = html || '<div class="empty" style="padding:14px">No subtopics here yet. Type your own title below, or load the syllabus first.</div>';
+  function drawPickers() {
+    var l1 = $("st_l1"); if (!l1) return; var tid = +($("st_top") || {}).value, cur = +($("st_pick") || {}).value || 0;
+    var row = LES.filter(function (x) { return x.id === cur; })[0], curL1 = cur, curL2 = 0; if (row && row.parent_id) { curL1 = row.parent_id; curL2 = cur; }
+    var items = treeItems(tid), tops = items.filter(function (it) { return !it.sub; });
+    l1.innerHTML = '<option value="">Choose a subtopic...</option>' + tops.map(function (it) { return '<option value="' + it.x.id + '"' + (it.x.id === curL1 ? " selected" : "") + ">" + esc(it.x.title) + " — " + esc(lessonStatus(it.x).t) + (it.kids ? " (" + it.kids + " parts)" : "") + "</option>"; }).join("");
+    l1.value = curL1 ? String(curL1) : "";
+    var kids = items.filter(function (it) { return it.sub && it.x.parent_id === curL1; }), w = $("st_l2w"), l2 = $("st_l2");
+    if (w) w.classList.toggle("hid", !kids.length);
+    if (l2) { l2.innerHTML = '<option value="">The whole subtopic (an overview of all its parts)</option>' + kids.map(function (it) { return '<option value="' + it.x.id + '"' + (it.x.id === curL2 ? " selected" : "") + ">" + esc(it.x.title) + " — " + esc(lessonStatus(it.x).t) + "</option>"; }).join(""); l2.value = curL2 ? String(curL2) : ""; }
+  }
+  var drawTree = drawPickers;
+  function onPickChange(which) {
+    var v1 = $("st_l1").value, v2 = $("st_l2") ? $("st_l2").value : "", id = which === 1 ? v1 : (v2 || v1);
+    $("st_pick").value = id || ""; var pl = LES.filter(function (x) { return x.id === +id; })[0]; if (pl) $("st_s").value = pl.title;
+    drawPickers(); showCont();
   }
   function pickLessonId(id) {
-    var o = $("st_pick"); if (!o) return; o.value = String(id); var pl = LES.filter(function (x) { return x.id === +id; })[0]; if (pl) $("st_s").value = pl.title; showCont(); drawTree();
+    var o = $("st_pick"); if (!o) return; o.value = String(id); var pl = LES.filter(function (x) { return x.id === +id; })[0]; if (pl) $("st_s").value = pl.title; drawPickers(); showCont();
+  }
+  async function onTopicChange() { $("st_pick").value = ""; await loadPC(); drawPickers(); showCont(); }
+  // an item such as "Photosynthesis, Chemosynthesis and Mineral requirements" treats several things: each gets its own section
+  function itemsOf(t) {
+    var parts = String(t || "").replace(/\([^)]*\)/g, function (m) { return m.replace(/,/g, "§"); }).split(/\s*(?:;|,|\band\b|\/)\s*/i).map(function (x) { return x.replace(/§/g, ",").trim(); }).filter(Boolean);
+    return parts.length >= 2 ? parts : [];
   }
   function nextUnfinished() {
     var items = treeItems(+$("st_top").value); for (var i = 0; i < items.length; i++) if (!lessonStatus(items[i].x).done) return pickLessonId(items[i].x.id);
     msg("Everything in this topic is written.", "ok");
   }
-  function applyPreset() {
+  async function applyPreset() {
     if (!preset || !preset.lesson_id || tab !== "l") return; var id = preset.lesson_id; preset.lesson_id = null;
-    var l = LES.filter(function (x) { return x.id === id; })[0]; if (!l) return; if ($("st_top")) $("st_top").value = String(l.topic_id); if ($("st_pick")) $("st_pick").innerHTML = pickOpts(l.topic_id); pickLessonId(id);
+    var l = LES.filter(function (x) { return x.id === id; })[0]; if (!l) return;
+    if ($("st_sub")) { var t = topics.filter(function (x) { return x.id === l.topic_id; })[0]; if (t) { $("st_sub").value = String(t.subject_id); $("st_top").innerHTML = topOpts(t.subject_id, l.topic_id, ""); } }
+    if ($("st_top")) $("st_top").value = String(l.topic_id); await loadPC(); pickLessonId(id);
   }
   function showCont() {
     var el = $("st_cont"); if (!el) return; var id = +($("st_pick") || {}).value, lp = LP[id], kids = LES.filter(function (x) { return x.parent_id === id; }).length, h = "";
     if (lp) h += '<div class="note ok">This lesson was started: ' + (lp.next_section || 0) + " of " + lp.plan.sections.length + " sections written" + (lp.quiz_done ? ", questions added" : "") + '. Press "Continue the lesson" to carry on where you stopped.</div>';
-    if (kids) h += '<div class="note">This subtopic has ' + kids + " sub-subtopics. For shorter runs, tap each sub-subtopic in the list and write it on its own. Writing this one makes an overview that touches all of them.</div>";
+    if (kids) h += '<div class="note">This subtopic has ' + kids + " sub-subtopics. For shorter runs, choose a sub-subtopic in the next drop-down and write it on its own page. Writing the whole subtopic makes an overview that touches all of them.</div>";
+    else { var it = id ? itemsOf((LES.filter(function (x) { return x.id === id; })[0] || {}).title) : []; if (it.length) h += '<div class="note ok">This page treats ' + it.length + " items: " + it.map(esc).join(", ") + ". Each one will get its own section on the page.</div>"; }
     el.innerHTML = h; var b = $("st_dl"); if (b) b.textContent = lp ? "Continue the lesson" : "Start the lesson";
   }
   async function loadSavedPages(lid) {
@@ -238,7 +265,7 @@ mount: function (db, user) {
     if (pk && pk.title.toLowerCase() === sub.toLowerCase() && LP[pk.id]) return resumeLesson(pk.id);
     var t = topics.filter(function (x) { return x.id === +tv; })[0];
     var same = pk && pk.title.toLowerCase() === sub.toLowerCase();
-    var covers = same ? LES.filter(function (x) { return x.parent_id === pk.id; }).map(function (x) { return x.title; }) : [];
+    var covers = same ? LES.filter(function (x) { return x.parent_id === pk.id; }).map(function (x) { return x.title; }) : []; if (!covers.length) covers = itemsOf(sub);
     $("st_dl").disabled = true; msg("Making the outline...");
     try {
       var r = await ai({ mode: "lesson_plan", subject: subName(sid), topic: t.name, subtopic: sub, covers: covers });
@@ -261,9 +288,11 @@ mount: function (db, user) {
     var r = await ai({ mode: "lesson_cards", subject: subName(lesson.sid), topic: lesson.tname, subtopic: lesson.sub, plan: lesson.plan.sections, from: from, count: take, done: done });
     var pages = (r && r.pages || []).map(cleanCard).filter(function (p) { return p && p.kind === "text"; });
     if (!pages.length) throw new Error("The AI did not return a usable section. Try again.");
-    pages.forEach(function (p, i) { p.sec = from + i; });
+    // a section arrives as a series of short cards; "section" says which outline item each card belongs to
+    var seen = {}; pages.forEach(function (p) { p.sec = p.section != null && p.section >= from && p.section < from + take ? p.section : from; delete p.section; seen[p.sec] = 1; });
+    var nx = from; while (seen[nx]) nx++; pages.sort(function (x, y) { return x.sec - y.sec; });
     var at = lesson.pages.length, k; for (k = 0; k < lesson.pages.length; k++) if (lesson.pages[k].kind === "quiz") { at = k; break; }
-    lesson.pages.splice.apply(lesson.pages, [at, 0].concat(pages)); lesson.next = from + pages.length;
+    lesson.pages.splice.apply(lesson.pages, [at, 0].concat(pages)); lesson.next = nx;
   }
   async function runBatches(max) {
     if (busy || !lesson) return; busy = true; stopFlag = false; drawLesson();
@@ -321,14 +350,15 @@ mount: function (db, user) {
     var total = lesson.plan.sections.length, written = lesson.next, nq = quizzes().length, unsaved = lesson.pages.filter(function (p) { return !p.db_id; }).length, pct = Math.round(100 * written / total);
     var complete = written >= total && lesson.quiz;
     var head = '<div class="card"><div class="field"><label>Lesson title</label><input id="ls_t" value="' + esc(lesson.title) + '"></div><div class="field"><label>Summary</label><input id="ls_s" value="' + esc(lesson.summary) + '"></div>' +
-      '<div class="prog"><div class="progbar"><i style="width:' + pct + '%"></i></div><b>' + written + " of " + total + " sections written</b> · " + nq + " question" + (nq === 1 ? "" : "s") + (unsaved ? ' · <span class="tag y">' + unsaved + " not saved yet</span>" : "") + (complete ? ' · <span class="tag g">Complete</span>' : "") + "</div>" +
+      '<div class="prog"><div class="progbar"><i style="width:' + pct + '%"></i></div><b>' + written + " of " + total + " sections written</b> · " + texts().length + " cards · " + nq + " question" + (nq === 1 ? "" : "s") + (unsaved ? ' · <span class="tag y">' + unsaved + " not saved yet</span>" : "") + (complete ? ' · <span class="tag g">Complete</span>' : "") + "</div>" +
       '<div class="outline">' + lesson.plan.sections.map(function (x, i) { return '<div class="ol ' + (i < written ? "done" : "") + '"><span>' + (i < written ? "✓" : (i + 1)) + "</span> " + esc(x.title) + "</div>"; }).join("") + "</div>" +
       '<div class="actions">' + (written < total ? '<button class="btn hi" id="ls_next" ' + (busy ? "disabled" : "") + ">Write the next " + Math.min(LS_BATCH, total - written) + ' sections</button><button class="btn sec" id="ls_all" ' + (busy ? "disabled" : "") + ">Write all remaining</button>" : "") + (busy ? '<button class="btn ghost" id="ls_stop">Stop</button>' : "") +
       '<button class="btn sec" id="ls_quiz" ' + (busy || !written ? "disabled" : "") + ">" + (nq ? "Add more questions" : "Write the questions") + '</button><button class="btn" id="ls_save" ' + (busy || !lesson.pages.length ? "disabled" : "") + ">Save what is ready (hidden)</button></div></div>";
     el.innerHTML = head + lesson.pages.map(function (p, i) {
       var label = p.kind === "quiz" ? "Question" : p.kind === "text" ? "Card" : p.kind === "image" ? (p.sketch ? "Sketch" : "Picture") : p.kind.charAt(0).toUpperCase() + p.kind.slice(1) + " card";
       var sec = p.sec != null && lesson.plan && lesson.plan.sections ? lesson.plan.sections[p.sec] : null, nextIsPic = lesson.pages[i + 1] && lesson.pages[i + 1].kind === "image", hint = "";
-      if (sec && p.kind === "text" && !p.expanded && !nextIsPic) {
+      var lastOfSec = !lesson.pages[i + 1] || lesson.pages[i + 1].sec !== p.sec || lesson.pages[i + 1].kind !== "text";
+      if (sec && p.kind === "text" && !p.expanded && !nextIsPic && lastOfSec) {
         if (sec.visual === "diagram") hint = '<div class="vh">📐 Suggested sketch: ' + esc(sec.idea) + ' <button class="btn sm hi" data-sk="' + i + '" data-idea="' + esc(sec.idea) + '">Draw it</button></div>';
         else if (sec.visual === "photo") hint = '<div class="vh">📷 A real photo would help here: ' + esc(sec.idea) + " (after saving, add it in Content with Add image)</div>";
       }
@@ -390,23 +420,36 @@ mount: function (db, user) {
     if (b.id === "st_dl") return startLesson(); if (b.id === "ls_save") return saveLesson();
     if (b.id === "ls_next") return runBatches(1); if (b.id === "ls_all") return runBatches(20); if (b.id === "ls_stop") { stopFlag = true; return; } if (b.id === "ls_quiz") return writeQuiz();
     if (d.xp !== undefined) return expandAt(+d.xp);
-    if (d.pick !== undefined) return pickLessonId(+d.pick); if (b.id === "st_next") return nextUnfinished(); if (d.sk !== undefined) return doSketch(+d.sk, d.idea || "");
+    if (b.id === "st_next") return nextUnfinished(); if (d.sk !== undefined) return doSketch(+d.sk, d.idea || "");
     if (d.del) { drafts = drafts.filter(function (x) { return x._id !== +d.del; }); return drawDrafts(); }
     if (d.all !== undefined) { drafts.forEach(function (x) { x.keep = d.all === "1" || (d.all === "ok" && !x.check); }); return drawDrafts(); }
     if (d.pdel !== undefined) { if (lesson.pages[+d.pdel] && !lesson.pages[+d.pdel].db_id) { lesson.pages.splice(+d.pdel, 1); } return drawLesson(); }
     if (d.rhide) { r = await db.from("questions").update({ is_published: false }).eq("id", +d.rhide); if (r.error) return msg(r.error.message, "err"); await db.rpc("resolve_reports", { p_question: +d.rhide }); return loadReports(); }
     if (d.rok) { r = await db.rpc("resolve_reports", { p_question: +d.rok }); if (r.error) return msg(r.error.message, "err"); return loadReports(); }
   };
-  async function loadAllQuiet() { var q = await db.from("lessons").select("id,title,topic_id,parent_id,is_published").order("sort_order"); LES = q.data || LES; var lp = await db.from("lesson_plans").select("lesson_id,plan,next_section,quiz_done"); LP = {}; (lp.data || []).forEach(function (x) { LP[x.lesson_id] = x; }); var pg = await db.from("lesson_pages").select("lesson_id"); PC = {}; (pg.data || []).forEach(function (x) { PC[x.lesson_id] = (PC[x.lesson_id] || 0) + 1; }); }
+  async function loadAllQuiet() {
+    var q = await pageAll(function () { return db.from("lessons").select("id,title,topic_id,parent_id,is_published").order("sort_order").order("id"); }); LES = q.data || LES;
+    var lp = await pageAll(function () { return db.from("lesson_plans").select("lesson_id,plan,next_section,quiz_done").order("lesson_id"); }); LP = {}; (lp.data || []).forEach(function (x) { LP[x.lesson_id] = x; });
+    await loadPC(true);
+  }
+  // how many cards each lesson of the chosen topic already has (loaded per topic, so it never hits the row limit)
+  async function loadPC(force) {
+    var tid = +(($("st_top") || {}).value || (preset && preset.topic_id) || 0); if (!tid) return;
+    var ids = LES.filter(function (x) { return x.topic_id === tid; }).map(function (x) { return x.id; }); if (!ids.length) return;
+    if (!force && ids.every(function (i) { return PC[i] !== undefined; })) return;
+    var pg = await pageAll(function () { return db.from("lesson_pages").select("lesson_id").in("lesson_id", ids).order("id"); });
+    ids.forEach(function (i) { PC[i] = 0; }); (pg.data || []).forEach(function (x) { PC[x.lesson_id] = (PC[x.lesson_id] || 0) + 1; });
+  }
   function draft_clear() { drafts = []; lesson = null; }
   root.oninput = root.onchange = function (e) {
     var t = e.target;
     if (lesson && t.id === "ls_t") { lesson.title = t.value; return; }
     if (lesson && t.id === "ls_s") { lesson.summary = t.value; return; }
-    if (t.id === "st_sub") { $("st_top").innerHTML = topOpts(+t.value, null, tab === "q" ? "Every topic in this subject" : tab === "x" ? "No topic yet" : ""); if ($("st_pick")) { $("st_pick").innerHTML = pickOpts(+$("st_top").value); showCont(); drawTree(); } return; }
-    if (t.id === "st_top" && $("st_pick")) { $("st_pick").innerHTML = pickOpts(+t.value); showCont(); drawTree(); return; }
-    if (t.id === "st_hide") { drawTree(); return; }
-    if (t.id === "st_pick") { var pl = LES.filter(function (x) { return x.id === +t.value; })[0]; if (pl) $("st_s").value = pl.title; showCont(); return; }
+    if (t.id === "st_sub") { $("st_top").innerHTML = topOpts(+t.value, null, tab === "q" ? "Every topic in this subject" : tab === "x" ? "No topic yet" : ""); if ($("st_l1")) onTopicChange(); return; }
+    if (t.id === "st_top" && $("st_l1")) { onTopicChange(); return; }
+    if (t.id === "st_l1") { onPickChange(1); return; }
+    if (t.id === "st_l2") { onPickChange(2); return; }
+    
     var card = t.closest && t.closest("[data-id]");
     if (card && t.dataset.f) { var d = drafts.filter(function (x) { return x._id === +card.dataset.id; })[0]; if (!d) return; var f = t.dataset.f;
       if (f === "keep") { d.keep = t.checked; var c = $("st_cnt"); if (c) c.textContent = drafts.filter(function (x) { return x.keep; }).length + " selected"; }
