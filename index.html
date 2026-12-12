@@ -3,6 +3,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>(function(){function log(m){try{var a=JSON.parse(localStorage.getItem("app_errors")||"[]");a.push({t:new Date().toISOString(),p:location.pathname.split("/").pop()||"index",m:String(m).slice(0,300)});localStorage.setItem("app_errors",JSON.stringify(a.slice(-20)))}catch(e){}try{window.dispatchEvent(new Event("app-error"))}catch(e){}}window.addEventListener("error",function(e){if(/(sb|supabase)\.js/.test(e.filename||""))return;if(e.message)log(e.message+" ("+String(e.filename||"").split("/").pop()+":"+e.lineno+")")});window.addEventListener("unhandledrejection",function(e){log(e.reason&&e.reason.message||e.reason)})})();</script>
 <script src="sb.js"></script>
+<script src="math.js"></script>
 <script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>')</script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>')</script>
 <script>window.supabase||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2.45.4/umd/supabase.min.js"><\/script>')</script>
@@ -93,7 +94,7 @@ button{transition:transform .12s,box-shadow .15s,background .15s,opacity .15s}bu
 .lcard{border-radius:0}.lfoot{backdrop-filter:blur(10px)}
 @media(min-width:900px){.nav{background:#fff}.nav button svg{width:20px;height:20px}.nav .on span{border:0}.nav .on:before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--hi)}.nav button{position:relative}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.rich p{margin:0 0 12px;line-height:1.75}.rich ul,.rich ol{margin:0 0 12px;padding-left:22px;line-height:1.7}.rich li{margin-bottom:4px}.rich .tw{overflow-x:auto;margin:2px 0 14px}.rich table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}.rich th,.rich td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.rich th{background:var(--tint2);color:var(--ink)}.rich .callout{background:#fff8d6;border-left:4px solid var(--hi);border-radius:10px;padding:10px 14px;margin:0 0 14px;line-height:1.65}</style></head><body>
+@media(max-width:700px){input,select,textarea{font-size:16px}}img,video{max-width:100%}.lfoot{display:flex;gap:10px;align-items:center}.lfoot #lnext{flex:1;width:auto}.lfoot #lprev{flex:none}.rich p{margin:0 0 12px;line-height:1.75}.rich ul,.rich ol{margin:0 0 12px;padding-left:22px;line-height:1.7}.rich li{margin-bottom:4px}.rich .tw{overflow-x:auto;margin:2px 0 14px}.rich table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}.rich th,.rich td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.rich th{background:var(--tint2);color:var(--ink)}.rich .callout{background:#fff8d6;border-left:4px solid var(--hi);border-radius:10px;padding:10px 14px;margin:0 0 14px;line-height:1.65}</style></head><body>
 <section id="auth"><div class="auth">
 <img src="logo.jpg" alt="Qorevia Academy" style="width:min(220px,60%);border-radius:22px;display:block;margin:0 auto 10px;box-shadow:0 8px 24px rgba(42,15,107,.25)"><h1>Qorevia JAMB Prep</h1><p class="muted" style="font-weight:700;color:var(--ink)">Your Knowledge. Your Future. Your Victory.</p><p class="muted">Lessons, live classes and timed practice tests in one place.</p><p class="muted" style="font-size:11px">Version 18</p>
 <div class="card" style="margin-top:18px">
@@ -153,7 +154,7 @@ button{transition:transform .12s,box-shadow .15s,background .15s,opacity .15s}bu
 <div class="row" id="rcomp"><input id="rin" maxlength="500" placeholder="Type a message" style="flex:1;padding:11px;border:1.5px solid var(--line);border-radius:10px"><button class="btn sec" id="rmic" aria-label="Record a voice note">🎙️</button><button class="btn" id="rsend">Send</button></div><div class="row hid" id="rrec"><b id="rrt" style="color:var(--bad)">● 0:00</b><span style="flex:1"></span><button class="btn sec" id="rrc">Cancel</button><button class="btn" id="rrs">Send voice note</button></div><div id="rnote" class="note hid"></div></div>
 <div class="rfl" id="rfl"></div></div>
 <div class="pg hid" id="p_lesson" style="margin:-16px -14px 0"><div class="lbar"><button id="lx" aria-label="Close lesson">✕</button><div class="bar"><i id="lprog"></i></div><span id="lcount" class="muted"></span></div>
-<div class="lcard" id="lcard"></div><div class="lfoot"><button class="btn hi w" id="lnext">Continue</button></div></div>
+<div class="lcard" id="lcard"></div><div class="lfoot"><button class="btn sec hid" id="lprev" aria-label="Previous card">‹ Back</button><button class="btn hi w" id="lnext">Continue</button></div></div>
 <div class="pg hid" id="p_board"><h2 class="pt">Leaderboard</h2><div id="blist"></div></div>
 <div class="pg hid" id="p_saved"><h2 class="pt">Saved questions</h2><div id="savedlist"></div></div>
 <div class="pg hid" id="p_notif"><h2 class="pt">Notifications</h2><div id="nlist"></div></div>
@@ -221,14 +222,14 @@ $("courses").onclick=async e=>{const b=e.target.closest("[data-c]");if(!b||!conf
  b.disabled=true;const {error}=await db.rpc("enroll_course",{p_course_id:Number(b.dataset.c)});if(error){alert(error.message);b.disabled=false;return}await loadMine();home()};
 /* study: subject hub, lesson path, page-by-page player */
 let ST={sid:0,order:[],lessons:[],topics:[],prog:{}},LP=null;
-const rich=s=>{const e=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>"),sep=/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+const rich=s=>{const e=x=>window.QMath?QMath.inline(x):esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>"),sep=/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
  return String(s||"").replace(/\r/g,"").split(/\n{2,}/).map(b=>{const L=b.split("\n").filter(l=>l.trim()!=="");if(!L.length)return"";
   if(L.length>1&&L.every(l=>/^\s*\|.*\|\s*$/.test(l))){const R=L.filter(l=>!sep.test(l)).map(l=>l.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
    if(R.length>1)return`<div class="tw"><table class="rt"><thead><tr>${R[0].map(c=>`<th>${e(c)}</th>`).join("")}</tr></thead><tbody>${R.slice(1).map(r=>`<tr>${r.map(c=>`<td>${e(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
   if(L.every(l=>/^\s*([-*•]|\d+[.)])\s+/.test(l))){const ol=/^\s*\d/.test(L[0]);return`<${ol?"ol":"ul"}>${L.map(l=>`<li>${e(l.replace(/^\s*([-*•]|\d+[.)])\s+/,""))}</li>`).join("")}</${ol?"ol":"ul"}>`}
   if(L.every(l=>/^\s*>/.test(l)))return`<div class="callout">${L.map(l=>e(l.replace(/^\s*>\s?/,""))).join("<br>")}</div>`;
   return`<p>${L.map(e).join("<br>")}</p>`}).join("")};
-const fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+const fmt=s=>window.QMath?QMath.inline(s):esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
 async function loadProg(){const {data}=await db.from("lesson_progress").select("lesson_id,completed,last_position_seconds").eq("student_id",me.id);const m={};(data||[]).forEach(x=>m[x.lesson_id]=x);return m}
 async function showSubs(){ST.sid=0;const el=$("study");el.innerHTML='<h2 class="pt">Subjects</h2><div id="sl"><div class="empty">Loading...</div></div>';
  const [a,b,c,pg]=await Promise.all([loadSubjects().then(d=>({data:d})),pageAll(()=>db.from("topics").select("id,subject_id").eq("is_published",true).order("id")),pageAll(()=>db.from("lessons").select("id,topic_id").eq("is_published",true).order("id")),loadProg()]);
@@ -252,24 +253,26 @@ function pagesFrom(l,rows){if(rows.length)return rows;const out=[];
  const f=out.find(x=>x.kind==="text");if(f&&!f.title)f.title=l.title;if(!out.length)out.push({kind:"text",title:l.title,body:l.summary||"This lesson has no content yet."});return out}
 async function openLesson(id){if(!id)return;const [a,b]=await Promise.all([db.from("lessons").select("*").eq("id",id).maybeSingle(),db.from("lesson_pages").select("*").eq("lesson_id",id).order("position").order("id")]);
  const l=a.data;if(!l)return alert("This lesson is not available.");const pages=pagesFrom(l,b.data||[]),sp=ST.prog[id]?.last_position_seconds||0;
- LP={l,pages,i:sp>0&&sp<pages.length&&!ST.prog[id]?.completed?sp:0,right:0,quiz:0,checked:false,pick:-1};$("lnext").classList.remove("hid");go("lesson");drawLP()}
+ LP={l,pages,i:sp>0&&sp<pages.length&&!ST.prog[id]?.completed?sp:0,right:0,quiz:0,checked:false,pick:-1,res:{}};$("lnext").classList.remove("hid");go("lesson");drawLP()}
 function drawLP(){const {pages,i}=LP,p=pages[i],last=i===pages.length-1;$("lprog").style.width=Math.round(100*i/pages.length)+"%";$("lcount").textContent=(i+1)+" / "+pages.length;let h="";
  if(p.title)h+=`<h2>${esc(p.title)}</h2>`;
  if(p.kind==="text")h+=`<div class="rich">${rich(p.body)}</div>`;
  else if(p.kind==="image")h+=`<img src="${esc(https(p.media_url))}" alt="" style="max-width:100%;border-radius:14px">${p.body?`<p>${fmt(p.body)}</p>`:""}`;
  else if(p.kind==="video"){h+=/youtube|youtu\.be/.test(p.media_url||"")?`<iframe class="rvid" src="${esc(embed(p.media_url))}" allowfullscreen></iframe>`:`<video class="media" controls playsinline src="${esc(https(p.media_url))}"></video>`;if(p.body)h+=`<p>${fmt(p.body)}</p>`}
  else if(p.kind==="audio")h+=`<audio class="media" controls src="${esc(https(p.media_url))}"></audio>${p.body?`<p>${fmt(p.body)}</p>`:""}`;
- else if(p.kind==="quiz"){h+=`<p style="font-weight:700">${fmt(p.body)}</p>`+(p.options||[]).map((t,k)=>{let c="opt";if(LP.checked){if(k===p.correct_index)c+=" right";else if(k===LP.pick)c+=" wrong"}else if(k===LP.pick)c+=" sel";return `<button class="${c}" data-q="${k}" ${LP.checked?"disabled":""}><b>${String.fromCharCode(65+k)}</b><span>${esc(t)}</span></button>`}).join("")+(LP.checked&&p.explanation?`<p class="why">${fmt(p.explanation)}</p>`:"")}
- $("lcard").innerHTML=h;const q=p.kind==="quiz"&&!LP.checked;$("lnext").textContent=q?"Check":last?"Finish":"Continue";$("lnext").disabled=q&&LP.pick<0}
+ else if(p.kind==="quiz"){h+=`<p style="font-weight:700">${fmt(p.body)}</p>`+(p.options||[]).map((t,k)=>{let c="opt";if(LP.checked){if(k===p.correct_index)c+=" right";else if(k===LP.pick)c+=" wrong"}else if(k===LP.pick)c+=" sel";return `<button class="${c}" data-q="${k}" ${LP.checked?"disabled":""}><b>${String.fromCharCode(65+k)}</b><span>${fmt(t)}</span></button>`}).join("")+(LP.checked&&p.explanation?`<p class="why">${fmt(p.explanation)}</p>`:"")}
+ $("lcard").innerHTML=h;const q=p.kind==="quiz"&&!LP.checked;$("lnext").textContent=q?"Check":last?"Finish":"Continue";$("lnext").disabled=q&&LP.pick<0;$("lprev").classList.toggle("hid",i===0)}
 async function savePos(){const id=LP.l.id;if(ST.prog[id]?.completed)return;await db.from("lesson_progress").upsert({student_id:me.id,lesson_id:id,completed:false,last_position_seconds:LP.i,updated_at:new Date().toISOString()},{onConflict:"student_id,lesson_id"});ST.prog[id]={lesson_id:id,completed:false,last_position_seconds:LP.i}}
-async function finishLP(){const l=LP.l;$("lnext").disabled=true;await db.from("lesson_progress").upsert({student_id:me.id,lesson_id:l.id,completed:true,last_position_seconds:0,updated_at:new Date().toISOString()},{onConflict:"student_id,lesson_id"});ST.prog[l.id]={lesson_id:l.id,completed:true,last_position_seconds:0};
+async function finishLP(){const l=LP.l;$("lprev").classList.add("hid");$("lnext").disabled=true;await db.from("lesson_progress").upsert({student_id:me.id,lesson_id:l.id,completed:true,last_position_seconds:0,updated_at:new Date().toISOString()},{onConflict:"student_id,lesson_id"});ST.prog[l.id]={lesson_id:l.id,completed:true,last_position_seconds:0};
  const k=ST.order.indexOf(l.id),nx=ST.order.slice(k+1).find(x=>!ST.prog[x]?.completed)||ST.order.find(x=>!ST.prog[x]?.completed);
  $("lprog").style.width="100%";$("lnext").classList.add("hid");
  $("lcard").innerHTML=`<div style="text-align:center;padding-top:24px"><div style="font-size:64px">🎉</div><h2>Lesson complete</h2><p class="muted">${esc(l.title)}</p><div class="stats2"><div class="card"><b>+10</b><div class="muted">XP earned</div></div>${LP.quiz?`<div class="card"><b>${LP.right}/${LP.quiz}</b><div class="muted">Questions right</div></div>`:""}</div>${nx?`<button class="btn hi w" data-lesson="${nx}">Next lesson</button>`:""}<button class="btn sec w" id="lback" style="margin-top:10px">Back to the path</button></div>`}
 async function closeLP(){if(LP&&LP.i>0)await savePos();go("study")}
 $("lx").onclick=closeLP;
-$("lnext").onclick=()=>{const p=LP.pages[LP.i];if(p.kind==="quiz"&&!LP.checked){LP.checked=true;LP.quiz++;if(LP.pick===p.correct_index)LP.right++;drawLP();return}
- if(LP.i>=LP.pages.length-1)return finishLP();LP.i++;LP.checked=false;LP.pick=-1;savePos();drawLP();scrollTo(0,0)};
+const lpState=()=>{const r=LP.res[LP.i];LP.checked=!!r;LP.pick=r?r.pick:-1};
+$("lnext").onclick=()=>{const p=LP.pages[LP.i];if(p.kind==="quiz"&&!LP.checked){LP.checked=true;if(!LP.res[LP.i]){LP.quiz++;if(LP.pick===p.correct_index)LP.right++}LP.res[LP.i]={pick:LP.pick};drawLP();return}
+ if(LP.i>=LP.pages.length-1)return finishLP();LP.i++;lpState();savePos();drawLP();scrollTo(0,0)};
+$("lprev").onclick=()=>{if(!LP||LP.i<=0)return;LP.i--;lpState();savePos();drawLP();scrollTo(0,0)};
 $("lcard").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.q!==undefined&&!LP.checked){LP.pick=+b.dataset.q;drawLP()}else if(b.dataset.lesson)openLesson(+b.dataset.lesson);else if(b.id==="lback")closeLP()};
 $("study").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.s)openSubject(+d.s);else if(d.lesson)openLesson(+d.lesson);else if(d.back)showSubs();else if(d.practice){go("test");setupTest().then(()=>{$("onesub").value=ST.sid;loadYears()})}};
@@ -310,8 +313,8 @@ function startCbt(d){ex=d;ans={};d.questions.forEach(q=>{if(q.selected_option_id
  go("cbt");render();clearInterval(tmr);tmr=setInterval(tick,1000);tick()}
 function tick(){const s=Math.max(0,Math.round((endAt-Date.now())/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
  $("tm").textContent=(h?h+":":"")+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0");$("tm").classList.toggle("low",s<300);if(s<=0){clearInterval(tmr);submit(true)}}
-function render(){const qs=ex.questions,q=qs[cur];$("qlab").textContent=`Question ${cur+1} of ${qs.length}`;$("qsub").textContent=q.subject;$("qtext").textContent=q.text;$("qsave").textContent=q.bookmarked?"★ Saved":"☆ Save for later";
- $("opts").innerHTML=q.options.map(o=>`<button class="opt ${ans[q.id]===o.id?"sel":""}" data-o="${o.id}"><b>${esc(o.label)}</b><span>${esc(o.text)}</span></button>`).join("");
+function render(){const qs=ex.questions,q=qs[cur];$("qlab").textContent=`Question ${cur+1} of ${qs.length}`;$("qsub").textContent=q.subject;$("qtext").innerHTML=fmt(q.text);$("qsave").textContent=q.bookmarked?"★ Saved":"☆ Save for later";
+ $("opts").innerHTML=q.options.map(o=>`<button class="opt ${ans[q.id]===o.id?"sel":""}" data-o="${o.id}"><b>${esc(o.label)}</b><span>${fmt(o.text)}</span></button>`).join("");
  $("ctabs").querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.sub===q.subject_id));
  $("pal").innerHTML=qs.map((x,i)=>`<button data-i="${i}" class="${ans[x.id]?"done":""} ${i===cur?"cur":""}">${i+1}</button>`).join("");
  $("prev").disabled=cur===0;$("next").disabled=cur===qs.length-1}
@@ -326,7 +329,7 @@ async function submit(auto){const un=ex.questions.filter(q=>!ans[q.id]).length;
  if(error){alert(error.message);if(endAt>Date.now())tmr=setInterval(tick,1000);return}ls.del();result(data)}
 function result(r){go("res");const j=r.mode==="jamb";$("rtitle").textContent=r.title;$("rscore").textContent=r.score+" / "+r.max_score;
  $("rsub").innerHTML=r.by_subject.map(s=>`<div class="mb"><div class="row"><span>${esc(s.subject)}</span><b>${s.correct} of ${s.total} correct${j?", "+s.score+"/100":""}</b></div><div class="bar"><i style="width:${s.score}%"></i></div></div>`).join("");
- $("rrev").innerHTML=r.review.map((q,i)=>`<div class="card"><span class="tag">${esc(q.subject)}</span><p><b>${i+1}.</b> ${esc(q.text)}</p>${q.options.map(o=>`<div class="opt ${o.id===q.correct_option_id?"right":o.id===q.selected_option_id?"wrong":""}"><b>${esc(o.label)}</b><span>${esc(o.text)}</span></div>`).join("")}${q.selected_option_id?"":'<p class="muted">You did not answer this one.</p>'}${q.explanation?`<p class="why">${esc(q.explanation)}</p>`:""}<button class="lk ${q.bookmarked?"on":""}" data-bm="${q.id}">${q.bookmarked?"★ Saved":"☆ Save for later"}</button> <button class="lk" data-rp="${q.id}" style="color:var(--mut)">⚑ Report a mistake</button></div>`).join("")}
+ $("rrev").innerHTML=r.review.map((q,i)=>`<div class="card"><span class="tag">${esc(q.subject)}</span><p><b>${i+1}.</b> ${fmt(q.text)}</p>${q.options.map(o=>`<div class="opt ${o.id===q.correct_option_id?"right":o.id===q.selected_option_id?"wrong":""}"><b>${esc(o.label)}</b><span>${fmt(o.text)}</span></div>`).join("")}${q.selected_option_id?"":'<p class="muted">You did not answer this one.</p>'}${q.explanation?`<p class="why">${fmt(q.explanation)}</p>`:""}<button class="lk ${q.bookmarked?"on":""}" data-bm="${q.id}">${q.bookmarked?"★ Saved":"☆ Save for later"}</button> <button class="lk" data-rp="${q.id}" style="color:var(--mut)">⚑ Report a mistake</button></div>`).join("")}
 $("rrev").onclick=async e=>{const rp=e.target.closest("[data-rp]");if(rp){const why=prompt("What is wrong with this question? (you can leave this empty)");if(why===null)return;const {error}=await db.rpc("report_question",{p_question:+rp.dataset.rp,p_reason:why});rp.textContent=error?"⚑ "+error.message:"⚑ Thanks, we will check it";rp.disabled=!error;return}const b=e.target.closest("[data-bm]");if(!b)return;const r=await db.rpc("toggle_bookmark",{p_question:+b.dataset.bm});if(!r.error){b.classList.toggle("on",r.data);b.textContent=r.data?"★ Saved":"☆ Save for later"}};
 $("rimprove").onclick=()=>go("me");
 $("rhome").onclick=home;
@@ -478,7 +481,7 @@ $("mebox").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
  else if(b.dataset.pracall){const ids=[...document.querySelectorAll("#improve [data-prac]")].map(x=>+x.dataset.prac).filter(x=>x>0).slice(0,3);practice(null,ids,"Weak topics practice")}});
 async function practice(sub,topics,title){const {data,error}=await db.rpc("start_custom",{p_subject_id:sub,p_year:null,p_topic_ids:topics,p_count:15,p_minutes:15,p_title:title});if(error)return alert(error.message);ls.set(data.attempt_id);startCbt(data)}
 async function loadSaved(){$("savedlist").innerHTML='<div class="empty">Loading...</div>';const {data,error}=await db.rpc("my_bookmarks");if(error)return $("savedlist").innerHTML=`<div class="note err">${esc(error.message)}</div>`;
- $("savedlist").innerHTML=(data||[]).map(q=>`<div class="card"><div class="row"><span class="tag">${esc(q.subject)}</span><button class="lk on" data-unsave="${q.id}">★ Remove</button></div><p>${esc(q.text)}</p>${q.options.map(o=>`<div class="opt ${q.seen&&o.id===q.correct_option_id?"right":""}"><b>${esc(o.label)}</b><span>${esc(o.text)}</span></div>`).join("")}${q.seen?(q.explanation?`<p class="why">${esc(q.explanation)}</p>`:""):'<p class="muted">The answer shows after you finish a test that has this question.</p>'}</div>`).join("")||'<div class="empty">You have not saved any questions yet. Tap Save for later during a test or in your results.</div>'}
+ $("savedlist").innerHTML=(data||[]).map(q=>`<div class="card"><div class="row"><span class="tag">${esc(q.subject)}</span><button class="lk on" data-unsave="${q.id}">★ Remove</button></div><p>${fmt(q.text)}</p>${q.options.map(o=>`<div class="opt ${q.seen&&o.id===q.correct_option_id?"right":""}"><b>${esc(o.label)}</b><span>${fmt(o.text)}</span></div>`).join("")}${q.seen?(q.explanation?`<p class="why">${fmt(q.explanation)}</p>`:""):'<p class="muted">The answer shows after you finish a test that has this question.</p>'}</div>`).join("")||'<div class="empty">You have not saved any questions yet. Tap Save for later during a test or in your results.</div>'}
 $("savedlist").onclick=async e=>{const b=e.target.closest("[data-unsave]");if(!b)return;await db.rpc("toggle_bookmark",{p_question:+b.dataset.unsave});loadSaved()};
 /* errors are sent quietly to the admins (students never see them) */
 async function flushErrors(){if(!me)return;let a=[];try{a=JSON.parse(localStorage.getItem("app_errors")||"[]")}catch(e){return}

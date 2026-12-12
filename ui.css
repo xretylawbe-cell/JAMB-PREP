@@ -134,3 +134,23 @@ iframe{width:100%;height:calc(100vh - 124px);border:0;display:block;background:v
 .wrap{max-width:1000px;margin:auto;padding:16px 14px 60px}
 .tabs{display:inline-flex;gap:4px;background:var(--tint2);padding:4px;border-radius:14px;overflow-x:auto;max-width:100%;margin-bottom:14px}
 .tabs button{background:transparent;color:var(--mut);padding:8px 14px;border-radius:10px;font-weight:700;white-space:nowrap}.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px -2px rgba(42,15,107,.3)}
+
+/* ===== phones ===== */
+img,video,svg,canvas{max-width:100%}
+.mdl .bd,.card,.item{overflow-wrap:anywhere}
+@media(max-width:700px){
+ input,select,textarea{font-size:16px}                         /* stops iPhones zooming in when a field is tapped */
+ .btn{min-height:42px}.btn.sm{min-height:36px}
+ .card{padding:14px;border-radius:16px}
+ .page-head h2{font-size:22px}.page-head p{font-size:13px}
+ .page-head .acts{width:100%}.page-head .acts .btn{flex:1}
+ .top .who #who{display:none}.top .br{font-size:16px}
+ .kpis,.stats{grid-template-columns:repeat(2,1fr);gap:10px}.kpi b,.stat b{font-size:22px}
+ .cgrid{grid-template-columns:1fr}
+ .toolbar .search{flex:1 1 100%;min-width:0}.toolbar select{max-width:none;flex:1 1 100%}
+ .tiles,.qgrid{grid-template-columns:repeat(2,1fr);gap:10px}
+ .grid{grid-template-columns:1fr}
+ .mdl{max-height:94vh}.mdl>footer .btn{flex:1}
+ table{max-width:100%}
+ .row>.btn{flex:0 1 auto}
+}

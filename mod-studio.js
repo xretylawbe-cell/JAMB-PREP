@@ -15,7 +15,7 @@ window.QAI_call = async function (db, body) {
 /* ---------- shared helpers (used by the Studio and by the Content editor) ---------- */
 window.QAI_rich = function (s) {
   var esc = function (x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var e = function (x) { return esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }, sep = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+  var e = function (x) { return window.QMath ? window.QMath.inline(x) : esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }, sep = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
   return String(s || "").replace(/\r/g, "").split(/\n{2,}/).map(function (b) {
     var L = b.split("\n").filter(function (l) { return l.trim() !== ""; }); if (!L.length) return "";
     if (L.length > 1 && L.every(function (l) { return /^\s*\|.*\|\s*$/.test(l); })) {
@@ -74,6 +74,7 @@ css: ".mod-studio .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.
  ".mod-studio .bar{position:sticky;bottom:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:3}" +
  ".mod-studio .gh{font-weight:800;margin:16px 0 8px;color:var(--mut)}.mod-studio .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mod-studio .empty{text-align:center;color:var(--mut);padding:18px}",
 mount: function (db, user) {
+  if (typeof document.addEventListener === "function" && !window.__studioVis) { window.__studioVis = true; document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && window.__studioRefresh) window.__studioRefresh(); }); }
   if (!document.getElementById("css-studio2")) { var __t = document.createElement("style"); __t.id = "css-studio2"; __t.textContent = ".mod-studio .prog{margin:10px 0}.mod-studio .progbar{height:9px;background:#ebe5fa;border-radius:9px;overflow:hidden;margin-bottom:6px}.mod-studio .progbar i{display:block;height:100%;background:linear-gradient(90deg,#4b1fb0,#f6b400);transition:width .4s}.mod-studio .outline{display:grid;gap:4px;margin:8px 0 12px}.mod-studio .ol{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:14px}.mod-studio .ol span{width:22px;height:22px;border-radius:50%;background:#ebe5fa;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}.mod-studio .ol.done{color:#16213f}.mod-studio .ol.done span{background:#0f9d6b;color:#fff}.mod-studio .dq.saved{background:#faf8fe}.mod-studio .savedtxt{margin-top:6px;font-size:14px;line-height:1.6;color:#2a2650}.mod-studio textarea.tall{min-height:200px}.mod-studio .tree{max-height:300px;overflow:auto;border:1.5px solid var(--line);border-radius:14px;padding:6px;background:#fff}.mod-studio .trow{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;padding:9px 10px;border-radius:10px;border:0;margin-bottom:2px}.mod-studio .trow:hover{background:var(--tint)}.mod-studio .trow.on{background:var(--tint2);box-shadow:inset 3px 0 0 var(--hi)}.mod-studio .trow.sub{margin-left:20px;width:calc(100% - 20px);font-size:14px}.mod-studio .trow .tt{flex:1;font-weight:700;color:#16213f}.mod-studio .vh{background:#fff8d6;border-left:4px solid var(--hi);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14px}.mod-studio .rpv{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:6px;background:#fcfbff;font-size:14px}.mod-studio .rich p{margin:0 0 10px;line-height:1.7}.mod-studio .rich ul,.mod-studio .rich ol{margin:0 0 10px;padding-left:22px}.mod-studio .rich .tw{overflow-x:auto;margin-bottom:10px}.mod-studio .rich table{border-collapse:collapse;width:100%;font-size:13.5px;background:#fff}.mod-studio .rich th,.mod-studio .rich td{border:1px solid var(--line);padding:6px 8px;text-align:left}.mod-studio .rich th{background:var(--tint2)}.mod-studio .rich .callout{background:#fff8d6;border-left:4px solid var(--hi);border-radius:8px;padding:8px 12px;margin-bottom:10px}"; document.head.appendChild(__t); }
   if (!document.getElementById("css-studio")) { var __s = document.createElement("style"); __s.id = "css-studio"; __s.textContent = Mods.studio.css; document.head.appendChild(__s); }
   var $ = function (i) { return document.getElementById(i); };
@@ -111,10 +112,10 @@ mount: function (db, user) {
     var body = "";
     if (tab === "q") body = '<div class="card"><div class="grid2"><div class="field"><label>Subject</label><select id="st_sub">' + subOpts(sid) + '</select></div><div class="field"><label>Topic</label><select id="st_top">' + topOpts(sid, tid, "Every topic in this subject") + '</select></div><div class="field"><label>Questions per topic</label><select id="st_n"><option>5</option><option selected>10</option><option>15</option></select></div><div class="field"><label>Difficulty</label><select id="st_d"><option value="mixed">Mixed</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div></div><label class="chk"><input type="checkbox" id="st_v" checked>Double-check the answers (recommended: questions the AI is unsure about are flagged)</label><div class="actions"><button class="btn hi" id="st_go">Make questions</button><button class="btn sec hid" id="st_stop">Stop</button></div><div id="st_prog" class="muted" style="margin-top:8px"></div></div><div id="st_res"></div>';
     else if (tab === "x") body = '<div class="card"><p class="muted">Paste questions you wrote yourself or have permission to use, or choose a PDF. The AI tidies them into the right format. It does not make up answers: if the answer is missing you pick it.</p><div class="grid2"><div class="field"><label>Subject</label><select id="st_sub">' + subOpts(sid) + '</select></div><div class="field"><label>Topic (optional)</label><select id="st_top">' + topOpts(sid, tid, "No topic yet") + '</select></div><div class="field"><label>Year (only for real past questions)</label><input id="st_y" type="number" placeholder="e.g. 2019"></div><div class="field"><label>Or choose a PDF (under 4 MB)</label><input id="st_f" type="file" accept="application/pdf"></div></div><div class="field"><label>Paste the questions here</label><textarea id="st_t" style="min-height:140px"></textarea></div><label class="chk"><input type="checkbox" id="st_own">These questions are mine, or I have permission to use them</label><div class="actions"><button class="btn hi" id="st_ex">Tidy these questions</button></div></div><div id="st_res"></div>';
-    else if (tab === "l") body = '<div class="card"><div class="grid2"><div class="field"><label>Subject</label><select id="st_sub">' + subOpts(sid) + '</select></div><div class="field"><label>Topic</label><select id="st_top">' + topOpts(sid, tid) + '</select></div></div><div class="field"><label>Subtopic</label><select id="st_l1"></select></div><div class="field hid" id="st_l2w"><label>Sub-subtopic</label><select id="st_l2"></select></div><input type="hidden" id="st_pick" value=""><div id="st_items"></div><div class="actions" style="margin:0 0 6px"><button class="btn sec sm" id="st_next">Next unfinished</button></div><div class="field"><label>Subtopic (the lesson to write)</label><input id="st_s" placeholder="e.g. Parts of a cell"></div><div id="st_cont"></div><div class="actions"><button class="btn hi" id="st_dl">Start the lesson</button></div><p class="muted" style="margin:6px 0 0">The AI first makes an outline, then writes the lesson a few sections at a time so you can read as it goes. Save what is ready and continue later.</p></div><div id="st_res"></div>';
+    else if (tab === "l") body = '<div class="card"><div class="grid2"><div class="field"><label>Subject</label><select id="st_sub">' + subOpts(sid) + '</select></div><div class="field"><label>Topic</label><select id="st_top">' + topOpts(sid, tid) + '</select></div></div><div id="st_miss"></div><div class="field"><label>Subtopic</label><select id="st_l1"></select></div><div class="field hid" id="st_l2w"><label>Sub-subtopic</label><select id="st_l2"></select></div><input type="hidden" id="st_pick" value=""><div id="st_items"></div><div class="actions" style="margin:0 0 6px"><button class="btn sec sm" id="st_next">Next unfinished</button></div><div class="field"><label>Subtopic (the lesson to write)</label><input id="st_s" placeholder="e.g. Parts of a cell"></div><div id="st_cont"></div><div class="actions"><button class="btn hi" id="st_dl">Start the lesson</button></div><p class="muted" style="margin:6px 0 0">The AI first makes an outline, then writes the lesson a few sections at a time so you can read as it goes. Save what is ready and continue later.</p></div><div id="st_res"></div>';
     else body = '<div id="st_res"><p class="muted">Loading...</p></div>';
     root.innerHTML = head + body;
-    if (tab === "r") loadReports(); else if (tab === "l") { drawTree(); showCont(); drawLesson(); } else drawDrafts();
+    if (tab === "r") loadReports(); else if (tab === "l") { drawTree(); showCont(); drawLesson(); refreshMiss(); } else drawDrafts();
   }
   function qcard(d) {
     return '<div class="dq ' + (d.check ? "flag" : "") + '" data-id="' + d._id + '">' + (d.check ? '<div class="tag r" style="margin-bottom:6px">' + (d.correct ? "Check this one: the AI second pass disagreed" : "Choose the correct answer") + "</div>" : "") +
@@ -137,7 +138,7 @@ mount: function (db, user) {
       pageAll(function () { return db.from("lessons").select("id,title,topic_id,parent_id,is_published").order("sort_order").order("id"); }),
       pageAll(function () { return db.from("lesson_plans").select("lesson_id,plan,next_section,quiz_done").order("lesson_id"); })]);
     subjects = a[0].data || []; topics = a[1].data || []; LES = a[2].data || []; LP = {}; (a[3].data || []).forEach(function (x) { LP[x.lesson_id] = x; }); PC = {};
-    draw(); await loadPC(); drawPickers(); applyPreset();
+    draw(); await loadPC(); drawPickers(); applyPreset(); refreshMiss();
   }
 
   /* ----- make questions ----- */
@@ -201,6 +202,7 @@ mount: function (db, user) {
   var quizzes = function () { return lesson.pages.filter(function (p) { return p.kind === "quiz"; }); };
   function lessonStatus(x) {
     var lp = LP[x.id], n = PC[x.id] || 0, tot = lp && lp.plan && lp.plan.sections ? lp.plan.sections.length : 0;
+    if (lp && PC[x.id] === 0) return { t: "Cards deleted: start again", c: "r", done: false, stale: true };
     if (lp && lp.quiz_done && lp.next_section >= tot) return { t: x.is_published ? "Live" : "Complete", c: "g", done: true };
     if (lp) return { t: (lp.next_section || 0) + " of " + tot + " sections", c: "y", done: false };
     if (n) return { t: n + " card" + (n === 1 ? "" : "s") + (x.is_published ? " · live" : ""), c: x.is_published ? "g" : "", done: !!x.is_published };
@@ -231,7 +233,7 @@ mount: function (db, user) {
   function pickLessonId(id) {
     var o = $("st_pick"); if (!o) return; o.value = String(id); var pl = LES.filter(function (x) { return x.id === +id; })[0]; if (pl) $("st_s").value = pl.title; drawPickers(); showCont();
   }
-  async function onTopicChange() { $("st_pick").value = ""; await loadPC(); drawPickers(); showCont(); }
+  async function onTopicChange() { $("st_pick").value = ""; await loadPC(); drawPickers(); showCont(); refreshMiss(); }
   // an item such as "Photosynthesis, Chemosynthesis and Mineral requirements" treats several things: each gets its own section
   function itemsOf(t) {
     var parts = String(t || "").replace(/\([^)]*\)/g, function (m) { return m.replace(/,/g, "§"); }).split(/\s*(?:;|,|\band\b|\/)\s*/i).map(function (x) { return x.replace(/§/g, ",").trim(); }).filter(Boolean);
@@ -241,18 +243,50 @@ mount: function (db, user) {
     var items = treeItems(+$("st_top").value); for (var i = 0; i < items.length; i++) if (!lessonStatus(items[i].x).done) return pickLessonId(items[i].x.id);
     msg("Everything in this topic is written.", "ok");
   }
+  window.__studioRefresh = function () { if (tab === "l" && $("st_l1")) reloadStructure(); };
   async function applyPreset() {
     if (!preset || !preset.lesson_id || tab !== "l") return; var id = preset.lesson_id; preset.lesson_id = null;
     var l = LES.filter(function (x) { return x.id === id; })[0]; if (!l) return;
     if ($("st_sub")) { var t = topics.filter(function (x) { return x.id === l.topic_id; })[0]; if (t) { $("st_sub").value = String(t.subject_id); $("st_top").innerHTML = topOpts(t.subject_id, l.topic_id, ""); } }
     if ($("st_top")) $("st_top").value = String(l.topic_id); await loadPC(); pickLessonId(id);
   }
+  var MISS = null;
+  async function reloadStructure() {
+    var t = await pageAll(function () { return db.from("topics").select("id,name,subject_id").order("sort_order").order("id"); }); topics = t.data || topics;
+    await loadAllQuiet();
+    var sid = +($("st_sub") || {}).value; if ($("st_top") && sid) { var cur = +$("st_top").value; $("st_top").innerHTML = topOpts(sid, cur, ""); }
+    drawPickers(); showCont(); await refreshMiss();
+  }
+  async function refreshMiss() {
+    var el = $("st_miss"); if (!el) return; var sid = +($("st_sub") || {}).value; MISS = null; el.innerHTML = "";
+    if (!sid) return; var r = await db.rpc("syllabus_missing", { p_subject: sid }); if (r.error || !r.data) return;
+    MISS = r.data; var n = (MISS.topics || 0) + (MISS.items || 0); if (!n) return;
+    el.innerHTML = '<div class="note err">' + (MISS.topics ? MISS.topics + " topic" + (MISS.topics === 1 ? "" : "s") + " and " : "") + (MISS.items || 0) + " item" + ((MISS.items || 0) === 1 ? "" : "s") + ' from the official syllabus ' + (n === 1 ? "was" : "were") + ' deleted from this subject. <button class="btn sm hi" id="st_restore">Restore them</button></div>';
+  }
+  async function restoreSyllabus() {
+    var sid = +$("st_sub").value; if (!sid) return; msg("Restoring...");
+    var r = await db.rpc("restore_syllabus", { p_subject: sid });
+    if (r.error) return msg(r.error.message, "err");
+    await reloadStructure(); msg("Restored " + ((r.data && r.data.topics) || 0) + " topic(s) and " + ((r.data && r.data.items) || 0) + " item(s) as hidden drafts. You can write them again now.", "ok");
+  }
+  function restartAsk(lid) {
+    var m = modal({ title: "Start this lesson over", body: '<p style="margin:0">The saved outline and progress are cleared so the lesson can be written again from the beginning.</p><p class="muted">Do you also want to delete the cards that are already saved in this lesson?</p>', foot: '<button class="btn ghost" data-x>Cancel</button><button class="btn sec" id="rs_keep">Keep the old cards</button><button class="btn danger" id="rs_del">Delete the old cards too</button>' });
+    m.querySelector("[data-x]").onclick = m.close;
+    var go = async function (del) { m.close(); await restartLesson(lid, del); };
+    $("rs_keep").onclick = function () { go(false); }; $("rs_del").onclick = function () { go(true); };
+  }
+  async function restartLesson(lid, delCards) {
+    var a = await db.from("lesson_plans").delete().eq("lesson_id", lid); if (a.error) return msg(a.error.message, "err");
+    if (delCards) { var b = await db.from("lesson_pages").delete().eq("lesson_id", lid); if (b.error) return msg(b.error.message, "err"); }
+    lesson = null; await loadAllQuiet(); drawLesson(); drawPickers(); showCont(); msg("Cleared. Press Start the lesson to write it again.", "ok");
+  }
   function showCont() {
     var el = $("st_cont"); if (!el) return; var id = +($("st_pick") || {}).value, lp = LP[id], kids = LES.filter(function (x) { return x.parent_id === id; }).length, h = "";
-    if (lp) h += '<div class="note ok">This lesson was started: ' + (lp.next_section || 0) + " of " + lp.plan.sections.length + " sections written" + (lp.quiz_done ? ", questions added" : "") + '. Press "Continue the lesson" to carry on where you stopped.</div>';
+    if (lp && PC[id] === 0) h += '<div class="note err">The cards of this lesson were deleted, so its saved progress is out of date. Press "Start the lesson" to write it again from the beginning.</div>';
+    else if (lp) h += '<div class="note ok">This lesson was started: ' + (lp.next_section || 0) + " of " + lp.plan.sections.length + " sections written" + (lp.quiz_done ? ", questions added" : "") + '. Press "Continue the lesson" to carry on where you stopped. <button class="btn sm ghost" id="st_restart">Start over</button></div>';
     if (kids) h += '<div class="note">This subtopic has ' + kids + " sub-subtopics. For shorter runs, choose a sub-subtopic in the next drop-down and write it on its own page. Writing the whole subtopic makes an overview that touches all of them.</div>";
     else { var it = id ? itemsOf((LES.filter(function (x) { return x.id === id; })[0] || {}).title) : []; if (it.length) h += '<div class="note ok">This page treats ' + it.length + " items: " + it.map(esc).join(", ") + ". Each one will get its own section on the page.</div>"; }
-    el.innerHTML = h; var b = $("st_dl"); if (b) b.textContent = lp ? "Continue the lesson" : "Start the lesson";
+    el.innerHTML = h; var b = $("st_dl"); if (b) b.textContent = lp && PC[id] !== 0 ? "Continue the lesson" : "Start the lesson";
   }
   async function loadSavedPages(lid) {
     var pr = await db.from("lesson_pages").select("id,kind,title,body,options,correct_index,explanation,position,media_url").eq("lesson_id", lid).order("position");
@@ -262,6 +296,12 @@ mount: function (db, user) {
     var sid = +$("st_sub").value, tv = $("st_top").value, sub = $("st_s").value.trim();
     if (!tv) return msg("Choose a topic first.", "err"); if (!sub) return msg("Type the subtopic to write.", "err");
     var pk = LES.filter(function (x) { return x.id === +$("st_pick").value; })[0];
+    if (pk) {
+      var ex = await db.from("lessons").select("id").eq("id", pk.id);
+      if (!(ex.data || []).length) { await reloadStructure(); return msg("That lesson was deleted in Content, so I refreshed the list. Choose it again, or press Restore if it is a syllabus item.", "err"); }
+      await loadPC(true);
+      if (LP[pk.id] && (PC[pk.id] || 0) === 0) { await db.from("lesson_plans").delete().eq("lesson_id", pk.id); delete LP[pk.id]; msg("Its old cards were deleted, so I am starting it again."); }
+    }
     if (pk && pk.title.toLowerCase() === sub.toLowerCase() && LP[pk.id]) return resumeLesson(pk.id);
     var t = topics.filter(function (x) { return x.id === +tv; })[0];
     var same = pk && pk.title.toLowerCase() === sub.toLowerCase();
@@ -373,8 +413,9 @@ mount: function (db, user) {
     if (busy || !lesson) return; var title = $("ls_t").value.trim(); if (!title) return msg("The lesson needs a title.", "err");
     var i, p; for (i = 0; i < lesson.pages.length; i++) { p = lesson.pages[i]; if (!p.db_id && p.kind === "quiz") { var o = p.options.filter(Boolean); if (o.length < 2 || !(p.correct_index >= 0 && p.correct_index < o.length)) return msg("Question " + (i + 1) + " needs 2 or more options and a valid right answer.", "err"); } if (!p.db_id && p.kind === "text" && !String(p.body).trim()) return msg("Card " + (i + 1) + " is empty. Fill it or remove it.", "err"); if (!p.db_id && p.kind === "image" && !p.media_url) return msg("Picture " + (i + 1) + " has no image. Remove it.", "err"); }
     $("ls_save").disabled = true; busy = true;
-    var created = false, lid = lesson.lid, sum = $("ls_s").value.trim() || null;
+    var created = false, lid = lesson.lid, sum = $("ls_s").value.trim() || null, reborn = false;
     try {
+      if (lid) { var ex2 = await db.from("lessons").select("id").eq("id", lid); if (!(ex2.data || []).length) { lid = null; lesson.lid = null; reborn = true; lesson.pages.forEach(function (pg) { delete pg.db_id; delete pg.position; }); } }
       if (lid) { var up = await db.from("lessons").update({ summary: sum, title: title }).eq("id", lid); if (up.error) throw new Error(up.error.message); }
       else {
         var cnt = await db.from("lessons").select("id", { count: "exact", head: true }).eq("topic_id", lesson.tid);
@@ -394,7 +435,7 @@ mount: function (db, user) {
       var note = pl.error ? " The outline could not be remembered (run migration 024), so this lesson cannot be continued later." : "";
       await loadAllQuiet(); busy = false; lesson.lid = lid; await resumeLesson(lid);
       var done = lesson.next >= lesson.plan.sections.length && lesson.quiz;
-      msg((done ? "Lesson complete and saved as hidden. Open it in Content to add pictures, then show it to students." : "Saved as hidden. " + lesson.next + " of " + lesson.plan.sections.length + " sections are written; come back and press Continue to write the rest.") + note, pl.error ? "err" : "ok");
+      msg((reborn ? "The lesson had been deleted, so it was created again. " : "") + (done ? "Lesson complete and saved as hidden. Open it in Content to add pictures, then show it to students." : "Saved as hidden. " + lesson.next + " of " + lesson.plan.sections.length + " sections are written; come back and press Continue to write the rest.") + note, pl.error ? "err" : "ok");
     } catch (e) { busy = false; msg(e.message, "err"); drawLesson(); }
   }
 
@@ -420,7 +461,7 @@ mount: function (db, user) {
     if (b.id === "st_dl") return startLesson(); if (b.id === "ls_save") return saveLesson();
     if (b.id === "ls_next") return runBatches(1); if (b.id === "ls_all") return runBatches(20); if (b.id === "ls_stop") { stopFlag = true; return; } if (b.id === "ls_quiz") return writeQuiz();
     if (d.xp !== undefined) return expandAt(+d.xp);
-    if (b.id === "st_next") return nextUnfinished(); if (d.sk !== undefined) return doSketch(+d.sk, d.idea || "");
+    if (b.id === "st_next") return nextUnfinished(); if (b.id === "st_restore") return restoreSyllabus(); if (b.id === "st_restart") { var rid = +$("st_pick").value; if (rid) restartAsk(rid); return; } if (d.sk !== undefined) return doSketch(+d.sk, d.idea || "");
     if (d.del) { drafts = drafts.filter(function (x) { return x._id !== +d.del; }); return drawDrafts(); }
     if (d.all !== undefined) { drafts.forEach(function (x) { x.keep = d.all === "1" || (d.all === "ok" && !x.check); }); return drawDrafts(); }
     if (d.pdel !== undefined) { if (lesson.pages[+d.pdel] && !lesson.pages[+d.pdel].db_id) { lesson.pages.splice(+d.pdel, 1); } return drawLesson(); }
