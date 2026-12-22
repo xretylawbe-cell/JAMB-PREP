@@ -467,11 +467,20 @@ async function loadDaily(){const el=$("daily");const {data:d}=await db.rpc("dail
  <button class="btn ${d.done?"sec":"hi"} w" id="dailybtn" style="margin-top:10px" ${d.done?"disabled":""}>${d.done?"✓ Daily challenge done. Back tomorrow!":d.in_progress?"Continue today's challenge":"Daily challenge: 5 quick questions"}</button>`}
 $("daily").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="lbbtn")go("board");else if(b.id==="dailybtn")startDaily()};
 async function startDaily(){const {data,error}=await db.rpc("start_daily");if(error)return alert(error.message);ls.set(data.attempt_id);startCbt(data)}
-async function loadBoard(){$("blist").innerHTML='<div class="empty">Loading...</div>';const {data,error}=await db.rpc("leaderboard");if(error)return $("blist").innerHTML=`<div class="note err">${esc(error.message)}</div>`;
- const top=data?.top||[],m=data?.me;
- $("blist").innerHTML=(m?`<div class="card"><div class="muted">Your place this week</div><div class="score">#${m.rank}</div><div class="muted">${m.xp} XP</div></div>`:'<div class="card"><b>You are not on the board yet.</b><p class="muted" style="margin:4px 0 0">Answer questions, finish lessons or do the daily challenge to earn XP.</p></div>')
-  +(top.map(x=>`<div class="card row ${x.me?"unread":""}"><span><b>#${x.rank}</b> &nbsp;${esc(x.name)}</span><b>${x.xp} XP</b></div>`).join("")||'<div class="empty">No one has scored yet this week.</div>')
-  +`<p class="muted">2 XP for each correct answer, 10 for each finished lesson and each daily challenge. The board restarts every Monday.</p><label class="chk"><input type="checkbox" id="lbhide" ${prof.leaderboard_opt_out?"checked":""}>Hide my name from the leaderboard</label>`}
+let lbp="week";
+async function loadBoard(){const p=lbp;$("blist").innerHTML='<div class="empty">Loading...</div>';const {data,error}=await db.rpc("leaderboard_period",{p_period:p});if(p!==lbp)return;
+ const names={week:"This week",month:"This month",year:"This year"};
+ const tabs=`<div class="row" style="margin-bottom:10px">${Object.keys(names).map(k=>`<button type="button" data-lb="${k}" style="flex:1${k===p?"":";opacity:.5"}">${names[k]}</button>`).join("")}</div>`;
+ if(error){$("blist").innerHTML=tabs+`<div class="note err">${esc(error.message)}</div>`;return}
+ const top=data?.top||[],m=data?.me,gap=m?data.top_xp-m.xp:0,medal=r=>["🥇","🥈","🥉"][r-1]||"#"+r;
+ const card=x=>`<div class="card row ${x.me?"unread":""}"><span><b>${medal(x.rank)}</b> &nbsp;${esc(x.name)}</span><b>${x.xp} XP</b></div>`;
+ const past={};(data.winners||[]).forEach(w=>(past[w.start]=past[w.start]||[]).push(w));
+ $("blist").innerHTML=tabs
+  +(m?`<div class="card"><div class="muted">Your place</div><div class="score">#${m.rank}</div><div class="muted">${m.xp} XP · ${gap>0?gap+" XP behind the top":"You are at the top!"}</div></div>`:'<div class="card"><b>You are not on the board yet.</b><p class="muted" style="margin:4px 0 0">Answer questions, finish lessons or do the daily challenge to earn XP.</p></div>')
+  +(top.map(card).join("")||'<div class="empty">No one has scored yet.</div>')
+  +(Object.keys(past).length?'<h3>Past winners</h3>'+Object.keys(past).sort().reverse().map(d=>`<p class="muted">Starting ${esc(d)}</p>`+past[d].map(card).join("")).join(""):"")
+  +`<p class="muted">2 XP for each correct answer, 10 for each finished lesson and each daily challenge.</p><label class="chk"><input type="checkbox" id="lbhide" ${prof.leaderboard_opt_out?"checked":""}>Hide my name from the leaderboard</label>`}
+$("blist").onclick=e=>{const b=e.target.closest("[data-lb]");if(b){lbp=b.dataset.lb;loadBoard()}};
 $("blist").onchange=async e=>{if(e.target.id!=="lbhide")return;const v=e.target.checked,{error}=await db.from("profiles").update({leaderboard_opt_out:v}).eq("id",me.id);if(!error)prof.leaderboard_opt_out=v;loadBoard()};
 async function loadImprove(){const el=$("improve");if(!el)return;const [w,bk]=await Promise.all([db.rpc("my_weak_topics"),db.from("bookmarks").select("question_id",{count:"exact",head:true})]);const rows=w.data||[],n=bk.count||0;
  el.innerHTML=`<div class="card"><h3>Where to improve</h3>${rows.length?rows.map(r=>`<div style="margin:12px 0"><div class="row"><span><b>${esc(r.topic)}</b><div class="muted">${esc(r.subject)}, ${r.correct} of ${r.total} right</div></span><button class="btn sec" data-prac="${r.topic_id}" data-sub="${r.subject_id}" data-name="${esc(r.topic==="General"?r.subject:r.topic)}">Practice</button></div><div class="bar"><i style="width:${r.accuracy}%;background:${r.accuracy<50?"var(--bad)":r.accuracy<75?"var(--hi)":"var(--ok)"}"></i></div></div>`).join("")+(rows.filter(r=>r.topic_id>0).length>1?'<button class="btn hi w" data-pracall="1">Practice my weakest topics</button>':""):'<p class="muted">Write a few tests and your hardest topics will show here. A topic needs at least 3 answers to appear.</p>'}</div>
