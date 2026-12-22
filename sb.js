@@ -265,6 +265,22 @@
       from: function (t) { return new Q(t); },
       rpc: rpc,
       storage: storage,
+      functions: {
+        invoke: function (name, opts) {
+          opts = opts || {};
+          return token().then(function (tok) {
+            return fetch(url + "/functions/v1/" + encodeURIComponent(name), {
+              method: "POST", headers: hdrs(tok, { "Content-Type": "application/json" }), body: JSON.stringify(opts.body || {})
+            }).then(function (r) {
+              return r.text().then(function (t) {
+                var j = parse(t);
+                if (!r.ok) return { data: null, error: { message: (j && (j.error || j.message)) || ("Request failed (" + r.status + ")"), status: r.status } };
+                return { data: j, error: null };
+              });
+            }, function () { return { data: null, error: { message: NET } }; });
+          });
+        }
+      },
       channel: channel,
       removeChannel: function (ch) { if (ch && ch.unsubscribe) ch.unsubscribe(); }
     };
