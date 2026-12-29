@@ -94,7 +94,14 @@ button{transition:transform .12s,box-shadow .15s,background .15s,opacity .15s}bu
 .lcard{border-radius:0}.lfoot{backdrop-filter:blur(10px)}
 @media(min-width:900px){.nav{background:#fff}.nav button svg{width:20px;height:20px}.nav .on span{border:0}.nav .on:before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--hi)}.nav button{position:relative}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media(max-width:700px){input,select,textarea{font-size:16px}}img,video{max-width:100%}.lfoot{display:flex;gap:10px;align-items:center}.lfoot #lnext{flex:1;width:auto}.lfoot #lprev{flex:none}.rich p{margin:0 0 12px;line-height:1.75}.rich ul,.rich ol{margin:0 0 12px;padding-left:22px;line-height:1.7}.rich li{margin-bottom:4px}.rich .tw{overflow-x:auto;margin:2px 0 14px}.rich table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}.rich th,.rich td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.rich th{background:var(--tint2);color:var(--ink)}.rich .callout{background:#fff8d6;border-left:4px solid var(--hi);border-radius:10px;padding:10px 14px;margin:0 0 14px;line-height:1.65}</style></head><body>
+@media(max-width:700px){input,select,textarea{font-size:16px}}img,video{max-width:100%}.lfoot{display:flex;gap:10px;align-items:center}.lfoot #lnext{flex:1;width:auto}.lfoot #lprev{flex:none}.rich p{margin:0 0 12px;line-height:1.75}.rich ul,.rich ol{margin:0 0 12px;padding-left:22px;line-height:1.7}.rich li{margin-bottom:4px}.rich .tw{overflow-x:auto;margin:2px 0 14px}.rich table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}.rich th,.rich td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.rich th{background:var(--tint2);color:var(--ink)}.rich .callout{background:#fff8d6;border-left:4px solid var(--hi);border-radius:10px;padding:10px 14px;margin:0 0 14px;line-height:1.65}
+/* phone fit: nothing in a class may be wider than the screen */
+#rmsgs,#rmsgs *,.bub,.stp,.stp *,.card{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+#rmsgs{grid-template-columns:minmax(0,1fr)}
+img,video,iframe,audio,textarea,input,select,pre,table{max-width:100%;box-sizing:border-box}
+.bub img{width:100%;height:auto}.bub pre,.bub table,.bub .katex-display,.bub math{display:block;overflow-x:auto}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)!important}.row{flex-wrap:wrap}.row>input,.row>textarea{flex:1 1 140px;width:auto}.stp{flex-wrap:wrap}.stp .t{flex:1 1 70%}.stp .ac{width:100%}}
+</style></head><body>
 <section id="auth"><div class="auth">
 <img src="logo.jpg" alt="Qorevia Academy" style="width:min(220px,60%);border-radius:22px;display:block;margin:0 auto 10px;box-shadow:0 8px 24px rgba(42,15,107,.25)"><h1>Qorevia JAMB Prep</h1><p class="muted" style="font-weight:700;color:var(--ink)">Your Knowledge. Your Future. Your Victory.</p><p class="muted">Lessons, live classes and timed practice tests in one place.</p><p class="muted" style="font-size:11px">Version 18</p>
 <div class="card" style="margin-top:18px">
@@ -473,13 +480,14 @@ async function loadBoard(){const p=lbp;$("blist").innerHTML='<div class="empty">
  const tabs=`<div class="row" style="margin-bottom:10px">${Object.keys(names).map(k=>`<button type="button" data-lb="${k}" style="flex:1${k===p?"":";opacity:.5"}">${names[k]}</button>`).join("")}</div>`;
  if(error){$("blist").innerHTML=tabs+`<div class="note err">${esc(error.message)}</div>`;return}
  const top=data?.top||[],m=data?.me,gap=m?data.top_xp-m.xp:0,medal=r=>["🥇","🥈","🥉"][r-1]||"#"+r;
- const card=x=>`<div class="card row ${x.me?"unread":""}"><span><b>${medal(x.rank)}</b> &nbsp;${esc(x.name)}</span><b>${x.xp} XP</b></div>`;
+ const LV=[[0,"Beginner"],[200,"Bronze"],[800,"Silver"],[2000,"Gold"],[4000,"Platinum"],[8000,"Diamond"]];const lvl=v=>{let i=LV.findLastIndex(l=>v>=l[0]);const n=LV[i+1];return LV[i][1]+(n?` · ${n[0]-v} XP to ${n[1]}`:"")};
+ const card=x=>`<div class="card row ${x.me?"unread":""}"><span><b>${medal(x.rank)}</b> &nbsp;${esc(x.name)}${x.level!==undefined?`<br><small class="muted">${lvl(x.level).split(" · ")[0]}</small>`:""}</span><b>${x.xp} XP</b></div>`;
  const past={};(data.winners||[]).forEach(w=>(past[w.start]=past[w.start]||[]).push(w));
  $("blist").innerHTML=tabs
-  +(m?`<div class="card"><div class="muted">Your place</div><div class="score">#${m.rank}</div><div class="muted">${m.xp} XP · ${gap>0?gap+" XP behind the top":"You are at the top!"}</div></div>`:'<div class="card"><b>You are not on the board yet.</b><p class="muted" style="margin:4px 0 0">Answer questions, finish lessons or do the daily challenge to earn XP.</p></div>')
+  +(m?`<div class="card"><div class="muted">Your place</div><div class="score">#${m.rank}</div><div><b>${lvl(data.my_level||0)}</b></div><div class="muted">${m.xp} XP · ${gap>0?gap+" XP behind the top":"You are at the top!"}</div></div>`:'<div class="card"><b>You are not on the board yet.</b><p class="muted" style="margin:4px 0 0">Answer questions, finish lessons or do the daily challenge to earn XP.</p></div>')
   +(top.map(card).join("")||'<div class="empty">No one has scored yet.</div>')
   +(Object.keys(past).length?'<h3>Past winners</h3>'+Object.keys(past).sort().reverse().map(d=>`<p class="muted">Starting ${esc(d)}</p>`+past[d].map(card).join("")).join(""):"")
-  +`<p class="muted">2 XP for each correct answer, 10 for each finished lesson and each daily challenge.</p><label class="chk"><input type="checkbox" id="lbhide" ${prof.leaderboard_opt_out?"checked":""}>Hide my name from the leaderboard</label>`}
+  +`<p class="muted">1 XP for each different question you get right. 5 XP for a finished lesson (up to 3 a day). 5 XP for a daily challenge scored 70% or more. Levels count this year's XP.</p><label class="chk"><input type="checkbox" id="lbhide" ${prof.leaderboard_opt_out?"checked":""}>Hide my name from the leaderboard</label>`}
 $("blist").onclick=e=>{const b=e.target.closest("[data-lb]");if(b){lbp=b.dataset.lb;loadBoard()}};
 $("blist").onchange=async e=>{if(e.target.id!=="lbhide")return;const v=e.target.checked,{error}=await db.from("profiles").update({leaderboard_opt_out:v}).eq("id",me.id);if(!error)prof.leaderboard_opt_out=v;loadBoard()};
 async function loadImprove(){const el=$("improve");if(!el)return;const [w,bk]=await Promise.all([db.rpc("my_weak_topics"),db.from("bookmarks").select("question_id",{count:"exact",head:true})]);const rows=w.data||[],n=bk.count||0;
